@@ -649,7 +649,7 @@ VIEWS.activity = function(arg){
     '<label>Job description <span class="req">*</span></label><textarea id="f_job" placeholder="1. ...&#10;2. ..."></textarea>' +
     '<label>Mechanics <span class="req">*</span></label><div id="f_mech"></div>' +
     '<label>Spare parts used</label><div id="f_parts"></div>' +
-    (a.fee ? '<label>Service fee <span class="small muted">(charged to ' + h(a.dept) + ')</span></label><div id="f_fees"></div>' : '') +
+    (a.fee ? '<label>Service fee <span class="req">*</span> <span class="small muted">(charged to ' + h(a.dept) + ')</span></label><div id="f_fees"></div>' : '') +
     '<label>Notes / findings</label><textarea id="f_notes" style="min-height:60px"></textarea>' +
     '<label>Photos (evidence)' + (BOOT.config.requirePhotoActivity ? ' <span class="req">*</span>' : '') + '</label><div id="f_photos"></div>' +
     pinField() +
@@ -665,6 +665,7 @@ VIEWS.activity = function(arg){
     if (!f.job.trim()) return toast('Fill in the job description');
     if (!f.mechanics.length) return toast('Choose at least one mechanic');
     if (BOOT.config.requirePhotoActivity && !f.photos.length) return toast('Add at least one photo');
+    if (fees && !f.fees.length) return toast('Add the service fee (this vehicle belongs to ' + a.dept + ')');
     if (fees && fees.missing()) return toast('Type the price for ' + fees.missing());
     await submit('apiSaveActivity', f, mech);
   };
