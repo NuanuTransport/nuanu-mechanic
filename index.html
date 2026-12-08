@@ -123,6 +123,9 @@
   .tool .chip.on.c-Damaged,.tool .chip.on.c-Missing{background:var(--bad);border-color:var(--bad);color:#fff}
   .tool .chip.on.c-Under{background:var(--warn);border-color:var(--warn);color:#fff}
   .savebar{position:sticky;bottom:0;z-index:4;background:var(--bg);padding:10px 0 4px}
+  .itemph img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin-top:10px;background:#f3f5f7}
+  .itemph .noph{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted);font-size:13px}
+  .tool .tph{width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--line);flex:0 0 46px;margin-right:8px}
   .drdoc{width:700px;box-sizing:border-box;background:#fff;color:#14212b;font-family:'Poppins',Arial,sans-serif;font-size:11px;line-height:1.45;padding:2px}
   .drdoc .jh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid #0f5e4a;padding-bottom:10px}
   .drdoc .jh img{width:132px;display:block;margin-bottom:6px}
@@ -512,6 +515,34 @@ function pinField(){
 }
 function readPin(){ const el = $('#f_pin'); if (!el) return ''; store.set('pin', el.value); return el.value; }
 
+// ---------- photo of a spare part, tool or vehicle (one photo per item, replaces the old one)
+const itemImg = (id, w) => 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 600);
+function itemPhotoBlock(kind, id, photo){
+  return '<div class="itemph" data-kind="' + kind + '" data-id="' + h(id) + '">' +
+    (photo ? '<a href="https://drive.google.com/file/d/' + h(photo) + '/view" target="_blank"><img src="' + itemImg(photo, 700) + '" alt="" onerror="this.style.display=\'none\'"></a>'
+           : '<div class="noph">No photo yet</div>') +
+    '<label class="btn ghost sm" style="display:inline-block;width:auto;margin-top:8px">' + (photo ? 'Change photo' : 'Add photo') +
+    '<input type="file" accept="image/*" class="hide" data-itemph></label></div>';
+}
+function photoPin(){
+  if (!BOOT.config.needSubmitPin) return '';
+  let p = store.get('pin');
+  if (!p) { p = prompt('Workshop PIN') || ''; store.set('pin', p); }
+  return p;
+}
+/** Wires every photo block inside el. onDone(newDriveId) after a successful upload. */
+function bindItemPhoto(el, onDone){
+  el.querySelectorAll('[data-itemph]').forEach(inp => inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    const box = inp.closest('.itemph'), lab = inp.parentNode, txt = lab.firstChild;
+    txt.textContent = 'Uploading...';
+    try {
+      const r = await api('apiSetItemPhoto', {pin: photoPin(), kind: box.dataset.kind, id: box.dataset.id, photo: await resizeImage(f, 1280, 0.8)});
+      toast('Photo saved'); if (onDone) onDone(r.photo, box);
+    } catch(e){ if (/PIN/i.test(e.message)) store.set('pin', ''); toast(e.message, 6000); txt.textContent = 'Add photo'; }
+  });
+}
+
 // ---------- views
 const VIEWS = {};
 
@@ -565,7 +596,7 @@ VIEWS.asset = async function(id){
     '<div class="kv" style="margin-top:10px">' +
     (a.pic ? '<div>PIC</div><div>' + h(a.pic) + (a.contact ? ' <a href="https://wa.me/' + h(a.contact.replace(/\D/g, '')) + '">' + h(a.contact) + '</a>' : '') + '</div>' : '') +
     (a.notes ? '<div>Notes</div><div>' + h(a.notes) + '</div>' : '') +
-    '<div>Status</div><div>' + h(a.status || '-') + '</div></div>';
+    '<div>Status</div><div>' + h(a.status || '-') + '</div></div>' + itemPhotoBlock('vehicle', a.id, a.photo);
   if (m) {
     html += '<div style="margin-top:12px">' + statusPill(m.status) + '</div><div class="kv" style="margin-top:8px">' +
       '<div>Last service</div><div>' + (m.lastDate ? h(m.lastDate + ' - ' + m.lastType) : '-') + '</div>' +
@@ -577,6 +608,7 @@ VIEWS.asset = async function(id){
     '</div><div class="card"><h3>History <span class="muted small">(' + d.total + ')</span></h3><div id="hist"></div>' +
     '<button class="btn ghost hide" id="more">Load more</button></div>';
   app().innerHTML = html;
+  bindItemPhoto(app(), () => VIEWS.asset(id));
   if (d.cost) costCard(d.cost);
   $('#bAct').onclick = () => go('activity', {asset: a});
   if ($('#bMaint')) $('#bMaint').onclick = () => go('maintenance', {asset: a, maint: m});
@@ -773,7 +805,7 @@ VIEWS.part = async function(id){
     '<div class="row" style="margin-top:12px"><div><div class="big">' + p.avail + '</div><div class="small muted">' + h(p.unit) + ' available</div></div>' +
     '<div>' + (p.avail <= p.min ? '<span class="pill p-bad">At or below minimum (' + p.min + ')</span>' : '<span class="pill p-ok">OK (min ' + p.min + ')</span>') + '</div></div>' +
     '<div class="kv" style="margin-top:12px"><div>Location</div><div>' + h(p.loc || '-') + '</div><div>Price</div><div>' + (p.price ? rp(p.price) : '-') + '</div>' +
-    (p.notes ? '<div>Notes</div><div>' + h(p.notes) + '</div>' : '') + '</div></div>' +
+    (p.notes ? '<div>Notes</div><div>' + h(p.notes) + '</div>' : '') + '</div>' + itemPhotoBlock('part', p.id, p.photo) + '</div>' +
     '<div class="card"><h3>Restock (admin)</h3><div class="grid2"><input type="number" id="r_qty" min="1" placeholder="Qty" inputmode="numeric">' +
     '<input id="r_price" placeholder="Unit price (optional)" inputmode="numeric"></div>' +
     '<input id="r_notes" style="margin-top:8px" placeholder="PR / PO number, received date">' +
@@ -781,6 +813,7 @@ VIEWS.part = async function(id){
     '<div class="card"><h3>Recent usage</h3>' + (d.usage.map(u => '<div class="item list" style="padding:8px 0;border-bottom:1px solid var(--line)"><b>' + h(u.asset) + '</b> x' + u.qty +
       (u.cond ? ' <span class="small muted">(' + h(u.cond) + ')</span>' : '') + '<div class="small muted">' + h(u.date + ' | ' + u.record) + '</div></div>').join('') || '<div class="muted">Not used yet</div>') + '</div>' +
     '<div class="card"><h3>Stock in</h3>' + (d.restocks.map(r => '<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)">' + h(r.date) + ' | ' + h(r.type) + ' +' + h(r.qty) + (r.notes ? '<div class="muted">' + h(r.notes) + '</div>' : '') + '</div>').join('') || '<div class="muted">No records</div>') + '</div>';
+  bindItemPhoto(app(), () => VIEWS.part(id));
   $('#r_save').onclick = async () => {
     const pin = await adminPin(); if (!pin) return;
     const b = $('#r_save'); b.disabled = true;
@@ -1180,14 +1213,17 @@ VIEWS.tools = async function(){
     $('#t_cats').innerHTML = ['All'].concat(D.categories.filter(c => n(c))).map(c => '<span class="chip' + (c === cat ? ' on' : '') + '" data-c="' + h(c) + '">' + h(c) + ' (' + n(c) + ')</span>').join('');
   };
   const item = x => { const d = draft[x.id], cur = d ? d.cond : x.cond;
-    return '<div class="tool' + (d ? ' on' : '') + '" data-id="' + h(x.id) + '"><div class="row" style="align-items:baseline"><div class="tn" style="flex:3">' + h(x.name) + '</div>' +
+    return '<div class="tool' + (d ? ' on' : '') + '" data-id="' + h(x.id) + '"><div class="row" style="align-items:center">' +
+      (x.photo ? '<a href="https://drive.google.com/file/d/' + h(x.photo) + '/view" target="_blank" style="flex:0 0 auto"><img class="tph" loading="lazy" src="' + itemImg(x.photo, 120) + '" alt=""></a>' : '') +
+      '<div class="tn" style="flex:3">' + h(x.name) + '</div>' +
       '<span class="pill ' + condPill(x.cond) + '" style="flex:0 0 auto">' + h(x.cond || '-') + '</span></div>' +
       '<div class="small muted">' + h(x.id) + ' | ' + h(x.cat) + ' | qty ' + (d && d.qty !== '' && d.qty != null ? h(d.qty) : x.qty) + (x.last ? ' | last check ' + h(x.last) + (x.by ? ' by ' + h(x.by) : '') : ' | never checked') + '</div>' +
       '<div class="chips">' + conds.map(c => '<span class="chip ' + cls(c) + (d && d.cond === c ? ' on' : '') + (!d && x.cond === c ? ' cur' : '') + '" data-cond="' + h(c) + '">' + h(c) + '</span>').join('') + '</div>' +
       (open === x.id || (d && (d.cond === 'Damaged' || d.cond === 'Missing' || d.cond === 'Under Repair')) ?
         '<div class="grid2" style="margin-top:6px"><div><div class="lbl">Qty</div><input type="number" min="0" inputmode="numeric" data-qty value="' + h(d && d.qty !== '' && d.qty != null ? d.qty : x.qty) + '"></div>' +
         '<div><div class="lbl">Note</div><input data-note placeholder="e.g. battery weak" value="' + h(d ? d.notes || '' : '') + '"></div></div>' :
-        '<div class="small" style="margin-top:4px"><a href="#" data-more>Change qty / add note</a>' + (x.notes ? ' <span class="muted">| ' + h(x.notes) + '</span>' : '') + '</div>') +
+        '<div class="small" style="margin-top:4px"><a href="#" data-more>Change qty / add note</a> | <label style="color:var(--brand);cursor:pointer">' + (x.photo ? 'Change photo' : 'Add photo') +
+        '<input type="file" accept="image/*" class="hide" data-tph></label>' + (x.notes ? ' <span class="muted">| ' + h(x.notes) + '</span>' : '') + '</div>') +
       '</div>'; };
   const drawList = () => {
     const L = shown();
@@ -1210,6 +1246,12 @@ VIEWS.tools = async function(){
     else draft[id] = Object.assign({qty: '', notes: ''}, draft[id] || {}, {cond: c});
     saveDraft(); redrawOne(id);
   };
+  $('#t_list').onchange = async e => { const inp = e.target; if (inp.dataset.tph == null) return;
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    const id = inp.closest('.tool').dataset.id, x = tools.find(t => t.id === id);
+    toast('Uploading photo...');
+    try { const r = await api('apiSetItemPhoto', {pin: photoPin(), kind: 'tool', id, photo: await resizeImage(f, 1280, 0.8)}); x.photo = r.photo; redrawOne(id); toast('Photo saved'); }
+    catch(err){ if (/PIN/i.test(err.message)) store.set('pin', ''); toast(err.message, 6000); } };
   $('#t_list').oninput = e => { const box = e.target.closest('.tool'); if (!box) return; const id = box.dataset.id, x = tools.find(t => t.id === id);
     if (!draft[id]) draft[id] = {cond: x.cond && conds.indexOf(x.cond) > -1 ? x.cond : 'Good', qty: '', notes: ''};
     if (e.target.dataset.qty != null) draft[id].qty = e.target.value;
@@ -1242,6 +1284,7 @@ VIEWS.addTool = async function(){
     '<div><label>Quantity</label><input id="a_qty" type="number" min="1" inputmode="numeric" value="1"></div></div>' +
     '<label>Condition</label><select id="a_cond">' + D.conditions.map(c => '<option' + (c === 'New' ? ' selected' : '') + '>' + h(c) + '</option>').join('') + '</select>' +
     '<label>Note</label><input id="a_notes" placeholder="Optional, e.g. brand, size, where it is kept">' +
+    '<label>Photo (optional)</label><input type="file" accept="image/*" id="a_photo">' +
     '<label>Added by</label><div id="a_mech"></div>' + pinField() +
     '<button class="btn" style="margin-top:12px" id="a_save">Add tool</button>' +
     '<div class="small muted" style="margin-top:6px">The tool ID is made automatically from the category, e.g. TL-HT-183.</div></div>' +
@@ -1257,8 +1300,11 @@ VIEWS.addTool = async function(){
     if (!who.length) return toast('Choose who adds the tool');
     const b = $('#a_save'); b.disabled = true; b.textContent = 'Saving...';
     try {
+      const pf = $('#a_photo').files && $('#a_photo').files[0];
       const r = await api('apiAddTool', {pin: readPin(), name: $('#a_name').value, cat: $('#a_cat').value, qty: $('#a_qty').value,
-        cond: $('#a_cond').value, notes: $('#a_notes').value, by: who.join(', ')});
+        cond: $('#a_cond').value, notes: $('#a_notes').value, by: who.join(', '), photo: pf ? await resizeImage(pf, 1280, 0.8) : ''});
+      if (r.warning) toast(r.warning, 6000);
+      $('#a_photo').value = '';
       mech.remember();
       $('#a_done').innerHTML = '<div class="card" style="background:var(--ok-2)">Added <b>' + h(r.id) + '</b> ' + h(r.name) + '</div>';
       $('#a_name').value = ''; $('#a_notes').value = ''; $('#a_qty').value = 1;
