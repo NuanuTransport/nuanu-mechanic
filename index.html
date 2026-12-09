@@ -552,7 +552,7 @@ let pushed = 0;
 function urlFor(c){
   if (c.view === 'asset') return '?v=' + encodeURIComponent(c.arg);
   if (c.view === 'part') return '?p=' + encodeURIComponent(c.arg);
-  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool'].indexOf(c.view) > -1) return '?page=' + c.view;
+  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool','repairs'].indexOf(c.view) > -1) return '?page=' + c.view;
   if (c.view === 'restock') return '?page=restock' + (c.arg === 'count' ? '&mode=count' : '');
   if (c.view === 'home') return location.pathname;
   return null;
@@ -974,6 +974,8 @@ VIEWS.home = function(){
     '</div>' +
     '<div class="sect">Vehicles</div><div class="tiles">' +
       tile('cal', 'Maintenance calendar', 'Upcoming and overdue services', "go('calendar')", {wide: true}) +
+      tile('tool', 'Repair requests' + (BOOT.repairNew ? ' <span class="pill p-warn" style="margin-left:6px">' + BOOT.repairNew + ' new</span>' : ''),
+        BOOT.repairNew ? BOOT.repairNew + ' waiting for a date and time' : 'From the Work Order bot', "go('repairs')", {wide: true}) +
       tile('car', 'Add vehicle / area', 'Register a new unit', "go('addVehicle')") +
       tile('qr', 'Vehicle QR', 'Print labels', '', {href: 'print.html?type=vehicle'}) +
     '</div>' +
@@ -1111,6 +1113,12 @@ VIEWS.activity = function(arg){
     '<label>Photos (evidence)' + (BOOT.config.requirePhotoActivity ? ' <span class="req">*</span>' : '') + '</label><div id="f_photos"></div>' +
     pinField() +
     '</div><button class="btn" id="save">Save and send to Telegram</button>';
+  if (arg.prefill) {   // opened from a repair request
+    const p = arg.prefill;
+    if (p.requestedBy) $('#f_req').value = p.requestedBy;
+    if (p.woNumber) $('#f_wo').value = p.woNumber;
+    if (p.job) $('#f_job').value = p.job;
+  }
   const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
   const fees = a.fee ? feePicker($('#f_fees')) : null;
   $('#save').onclick = async () => {
@@ -2106,6 +2114,111 @@ VIEWS.defect = async function(){
     drawItems(); showDone(); drawSign(); refresh();
   };
   fill(); loadList(); drLoadPdfLib().catch(() => {});
+};
+
+// ---------- Repair requests (sent from the Work Order bot's Repair tab)
+const RR_PILL = {'Pending':'p-warn','Confirmed':'p-info','In progress':'p-ok','Done':'p-mute','Rejected':'p-bad','Cancelled':'p-mute'};
+function rrDayLabel(iso){ if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
+function rrPinNow(){ return isAdmin() ? (ADMIN_PIN || store.get('adminPin') || '') : (store.get('pin') || ''); }
+function rrWaText(x){
+  return '*Repair job ' + x.id + '*\nVehicle: ' + [x.vehicle, x.vtype, x.vdept].filter(v => v && v !== '-').join(' · ') +
+    (x.date ? '\nSchedule: ' + rrDayLabel(x.date) + (x.time ? ', ' + x.time : '') : '') +
+    '\nRequester: ' + [x.requester, x.rdept].filter(Boolean).join(', ') +
+    '\nProblem: ' + x.problem.slice(0, 600) + (x.photoUrl ? '\nPhoto: ' + x.photoUrl : '');
+}
+VIEWS.repairs = async function(){
+  setTitle('Repair requests'); app().onclick = null; loading();
+  let D;
+  try { D = await api('apiRepairList', rrPinNow()); } catch(e){ return showError(e); }
+  const admin = D.role === 'admin';
+  let filter = store.get('rrFilter') || 'open';
+  const open = x => ['Pending','Confirmed','In progress'].indexOf(x.status) > -1;
+  const slotSel = (id, sel) => '<select data-rt="' + h(id) + '"><option value="">Time</option>' + D.slots.map(s => '<option' + (s === sel ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>';
+  const dateBox = x => '<div class="grid2 dt" style="margin-top:10px"><input type="date" data-rd="' + h(x.id) + '" min="' + h(D.today) + '" value="' + h(x.date || '') + '">' + slotSel(x.id, x.time) + '</div>';
+  const card = x => {
+    const veh = [x.vtype, x.vdept].filter(v => v && v !== '-').join(' | ');
+    let acts = '';
+    if (x.status === 'Pending') {
+      acts = admin ? dateBox(x) + '<div class="grid2" style="margin-top:8px"><button class="btn" data-a="confirm" data-id="' + h(x.id) + '">Confirm</button>' +
+                     '<button class="btn ghost" style="color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button></div>'
+                   : '<div class="small muted" style="margin-top:8px">Waiting for admin to set the date and time.</div>';
+    } else if (x.status === 'Confirmed') {
+      acts = '<div class="grid2" style="margin-top:10px"><button class="btn" data-a="start" data-id="' + h(x.id) + '">Start work</button>' +
+             (admin ? '<button class="btn alt" data-a="move" data-id="' + h(x.id) + '">Change time</button>' : '<button class="btn alt" data-a="done" data-id="' + h(x.id) + '">Done</button>') + '</div>' +
+             (admin ? '<div class="hide" data-mv="' + h(x.id) + '">' + dateBox(x) + '<button class="btn" style="margin-top:8px" data-a="confirm" data-id="' + h(x.id) + '">Save new time</button></div>' : '');
+    } else if (x.status === 'In progress') {
+      acts = '<button class="btn" style="margin-top:10px" data-a="done" data-id="' + h(x.id) + '">Done</button>';
+    }
+    if (open(x)) acts += '<div class="grid2" style="margin-top:8px"><a class="btn ghost sm" style="width:100%" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(rrWaText(x)) + '">Send to WhatsApp</a>' +
+      '<button class="btn ghost sm" style="width:100%" data-a="copy" data-id="' + h(x.id) + '">Copy text</button></div>' +
+      (admin && x.status === 'Confirmed' ? '<button class="btn ghost sm" style="width:100%;margin-top:8px;color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button>' : '');
+    if (x.status === 'In progress' || x.status === 'Done') acts += '<button class="btn alt" style="margin-top:8px" data-a="log" data-id="' + h(x.id) + '">Log activity / repair</button>';
+    return '<div class="card"><div class="row" style="align-items:baseline"><b style="flex:3">' + h(x.id) + ' · ' + h(x.vehicle) + '</b>' +
+      '<span class="pill ' + (RR_PILL[x.status] || 'p-mute') + '" style="flex:0 0 auto">' + h(x.status) + '</span></div>' +
+      '<div class="small muted">' + h(veh) + '</div>' +
+      '<div class="kv" style="margin-top:8px"><div>From</div><div>' + h([x.requester, x.rdept].filter(Boolean).join(' · ') || '-') + '</div>' +
+      '<div>Sent</div><div>' + h(x.created) + '</div>' +
+      (x.date && open(x) ? '<div>Scheduled</div><div><b>' + h(rrDayLabel(x.date) + (x.time ? ', ' + x.time : '')) + '</b></div>' : '') +
+      (x.confirmedBy ? '<div>Confirmed by</div><div>' + h(x.confirmedBy) + '</div>' : '') +
+      (x.status === 'Done' ? '<div>Done</div><div>' + h(x.done) + '</div>' : '') +
+      (x.status === 'Rejected' && x.reason ? '<div>Reason</div><div>' + h(x.reason) + '</div>' : '') + '</div>' +
+      '<div class="pre" style="margin-top:8px">' + h(x.problem) + '</div>' +
+      (x.photo ? '<div class="thumbs"><a href="https://drive.google.com/file/d/' + h(x.photo) + '/view" target="_blank"><img loading="lazy" src="' + itemImg(x.photo, 300) + '" onerror="this.style.display=\'none\'"></a></div>' : '') +
+      acts + '</div>';
+  };
+  const draw = () => {
+    const n = k => D.items.filter(x => k === 'open' ? open(x) : k === 'closed' ? !open(x) : true).length;
+    const rows = D.items.filter(x => filter === 'open' ? open(x) : filter === 'closed' ? !open(x) : true);
+    app().innerHTML = '<div class="card"><div class="chips">' + [['open','Open'],['closed','Closed'],['all','All']].map(([k, t]) =>
+        '<span class="chip' + (filter === k ? ' on' : '') + '" data-f="' + k + '">' + t + ' (' + n(k) + ')</span>').join('') + '</div>' +
+      '<div class="small muted" style="margin-top:8px">' + (admin ? 'Set the date and time to confirm. ' : 'Admin confirms the date and time. ') +
+      'The requester and the admin group in Telegram are told at every step.</div></div>' +
+      (rows.map(card).join('') || '<div class="card muted">Nothing here.</div>');
+  };
+  const run = async (b, f, label) => {
+    b.disabled = true; const old = b.textContent; b.textContent = label || 'Saving...';
+    try {
+      const r = await api('apiRepairAction', f);
+      BOOT.repairNew = r.repairNew;
+      toast(r.message + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''), r.warnings && r.warnings.length ? 6000 : 3000);
+      const y = window.scrollY; await VIEWS.repairs(); window.scrollTo(0, y);
+    } catch(e){ toast(e.message, 6000); b.disabled = false; b.textContent = old; }
+  };
+  app().onclick = async e => {
+    const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; store.set('rrFilter', filter); draw(); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.dataset.id, x = D.items.find(i => i.id === id), a = b.dataset.a;
+    if (!x) return;
+    const me = isAdmin() ? 'Admin' : ((store.get('lastMechs') || [])[0] || 'Mechanic');
+    if (a === 'copy') {
+      try { await navigator.clipboard.writeText(rrWaText(x)); toast('Copied. Paste it in the WhatsApp group.'); }
+      catch(err){ prompt('Copy this text', rrWaText(x)); }
+      return;
+    }
+    if (a === 'log') {
+      const asset = BOOT.assets.find(v => v.id.toLowerCase() === x.vehicle.toLowerCase());
+      if (!asset) return toast(x.vehicle + ' is not in the Vehicles list.');
+      return go('activity', {asset, prefill: {job: x.problem, requestedBy: x.rdept || x.requester, woNumber: x.id}});
+    }
+    if (a === 'move') { const box = app().querySelector('[data-mv="' + CSS.escape(id) + '"]'); if (box) box.classList.toggle('hide'); return; }
+    if (a === 'confirm') {
+      const scope = b.closest('.card');
+      const date = scope.querySelector('[data-rd]').value, time = scope.querySelector('[data-rt]').value;
+      if (!date) return toast('Choose the date');
+      if (!time) return toast('Choose the time');
+      const pin = await adminPin(); if (!pin) return;
+      return run(b, {pin, id, action: 'confirm', date, time, by: 'Admin'});
+    }
+    if (a === 'reject') {
+      const reason = prompt('Reject ' + id + '?\nReason for the requester (optional):', '');
+      if (reason === null) return;
+      const pin = await adminPin(); if (!pin) return;
+      return run(b, {pin, id, action: 'reject', reason, by: 'Admin'});
+    }
+    if (a === 'start') { if (!confirm('Start work on ' + id + ' (' + x.vehicle + ')?')) return; return run(b, {pin: rrPinNow(), id, action: 'start', by: me}); }
+    if (a === 'done') { if (!confirm('Mark ' + id + ' (' + x.vehicle + ') as done?\nThe requester is told that charges will follow.')) return; return run(b, {pin: rrPinNow(), id, action: 'done', by: me}); }
+  };
+  draw();
 };
 
 // ---------- input log (admin): every activity, maintenance and stock movement, tap to edit
