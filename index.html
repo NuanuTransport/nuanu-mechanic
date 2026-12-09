@@ -1149,6 +1149,7 @@ VIEWS.addPart = async function(arg){
     '<div class="grid2"><div><label>Unit price</label><input id="n_price" inputmode="numeric" placeholder="e.g. 225000"></div>' +
     '<div><label>Rack / location</label><input id="n_loc" value="' + h(arg.loc || last.loc || '') + '" placeholder="e.g. Rack A-1"></div></div>' +
     '<label>Notes</label><input id="n_notes" placeholder="e.g. catalogue code, fits LV23 bus">' +
+    '<label>Photo (optional)</label><input type="file" accept="image/*" id="n_photo"><div id="n_prev"></div>' +
     '</div><div class="card"><h3>Stock now</h3>' +
     '<div class="grid2"><div><label style="margin-top:0">Qty on hand</label><input id="n_qty" type="number" min="0" inputmode="numeric" value="0"></div>' +
     '<div><label style="margin-top:0">PO / PR / note</label><input id="n_ref" value="' + h(arg.ref || '') + '" placeholder="optional"></div></div>' +
@@ -1160,18 +1161,26 @@ VIEWS.addPart = async function(arg){
     $('#n_dup').innerHTML = same ? '<span style="color:var(--bad)">Already exists: ' + h(same.id + ' ' + same.name) + '. Use Receive stock instead.</span>' : '';
   };
   $('#n_name').oninput = dupCheck; dupCheck();
+  let photo = '';
+  $('#n_photo').onchange = async () => { const f = $('#n_photo').files && $('#n_photo').files[0]; photo = '';
+    $('#n_prev').innerHTML = '';
+    if (!f) return;
+    try { photo = await resizeImage(f, 1280, 0.8);
+      $('#n_prev').innerHTML = '<img src="' + photo + '" style="margin-top:8px;max-width:100%;max-height:200px;border-radius:10px;border:1px solid var(--line)">'; }
+    catch(e){ toast('Could not read the photo'); } };
   $('#save').onclick = async () => {
     const f = {name: $('#n_name').value.trim(), cat: $('#n_cat').value.trim(), unit: $('#n_unit').value.trim(), min: $('#n_min').value,
-      price: $('#n_price').value.trim(), loc: $('#n_loc').value.trim(), notes: $('#n_notes').value.trim(), qty: $('#n_qty').value, ref: $('#n_ref').value.trim()};
+      price: $('#n_price').value.trim(), loc: $('#n_loc').value.trim(), notes: $('#n_notes').value.trim(), qty: $('#n_qty').value, ref: $('#n_ref').value.trim(), photo: photo};
     if (!f.name) return toast('Fill in the part name');
     if (!f.cat) return toast('Fill in the category');
     const b = $('#save'); b.disabled = true; b.textContent = 'Saving...';
     try {
       const r = await api('apiAddPart', ADMIN_PIN, f);
+      if (r.warning) toast(r.warning, 6000);
       store.set('lastPart', {cat: f.cat, unit: f.unit, loc: f.loc});
       BOOT = await api('apiBootstrap');
       b.classList.add('hide');
-      $('#out').innerHTML = '<div class="card"><b>' + h(r.id) + ' ' + h(r.name) + '</b> saved' + (r.qty ? ' with ' + r.qty + ' ' + h(f.unit || 'pcs') : '') + '.' +
+      $('#out').innerHTML = '<div class="card"><b>' + h(r.id) + ' ' + h(r.name) + '</b> saved' + (r.qty ? ' with ' + r.qty + ' ' + h(f.unit || 'pcs') : '') + (r.photo ? ', with photo' : '') + '.' +
         '<div class="stack" style="margin-top:10px"><button class="btn" id="nextPart">Add next part</button>' +
         '<a class="btn alt" href="print.html?type=part&q=' + encodeURIComponent(r.id) + '">Print its QR label</a>' +
         '<button class="btn ghost" id="openPart">Open ' + h(r.id) + '</button></div></div>';
