@@ -380,6 +380,52 @@
   .who .rb{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:4px 10px;font-weight:500}
   .who .rb i{width:7px;height:7px;border-radius:50%;background:#7ff0c4;box-shadow:0 0 0 3px rgba(127,240,196,.25)}
   .who button{border:0;background:none;color:#fff;opacity:.85;font:500 12.5px 'Poppins',sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
+
+  /* ===== Booking ===== */
+  .tbadge{display:inline-block;margin-left:6px;background:#e8673a;color:#fff;font-size:10px;font-weight:600;border-radius:999px;padding:2px 7px;vertical-align:2px;animation:bkPulse 1.8s ease-in-out infinite}
+  @keyframes bkPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,103,58,.45)}50%{box-shadow:0 0 0 6px rgba(232,103,58,0)}}
+  .bktabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+  .bktabs span{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:500;cursor:pointer}
+  .bktabs span.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .bktabs span i{font-style:normal;background:#e8673a;color:#fff;border-radius:999px;padding:0 6px;font-size:11px;margin-left:5px}
+  .bk{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:#fff;box-shadow:var(--sh)}
+  .bk .t1{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .bk .vid{font-size:16px;font-weight:600}
+  .bk .meta{font-size:12.5px;color:var(--muted)}
+  .bk .when{display:inline-flex;align-items:center;gap:6px;background:var(--brand-2);color:var(--brand);font-weight:600;font-size:13px;border-radius:9px;padding:5px 10px;margin-top:10px}
+  .bk .when svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+  .bk .prob{margin-top:10px;font-size:13.5px;white-space:pre-line}
+  .bk .acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .bk .acts .btn{padding:10px 6px;font-size:13.5px}
+  .bk .frm{margin-top:12px;border-top:1px dashed var(--line);padding-top:4px}
+  .bk .hist{font-size:12px;color:var(--muted);white-space:pre-line;margin-top:10px;border-left:3px solid var(--line);padding-left:9px}
+  .ct{font-size:10.5px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:2px}
+  .ct-External{background:#fdecea;color:#b42318} .ct-Internal{background:#e8f1fa;color:#1c5d99} .ct-Transport{background:#eef2f7;color:#475569}
+  .bs{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+  .bs-Requested{background:#fdf0e3;color:#b4540a} .bs-Confirmed{background:#e7f5ec;color:#1d7a3a}
+  .bs-In-workshop,.bs-Inspection,.bs-In-progress{background:#e8f1fa;color:#1c5d99} .bs-Waiting-for-parts{background:#fff4d6;color:#8a5a00}
+  .bs-Done{background:#e7f5ec;color:#1d7a3a} .bs-Rejected,.bs-Cancelled{background:#fdecea;color:#b42318}
+  .slotrow{display:flex;gap:10px;align-items:stretch;margin-bottom:8px}
+  .slotrow .tm{flex:0 0 56px;font-weight:600;padding-top:12px;color:var(--muted)}
+  .slotrow .free{flex:1;border:1px dashed #cfd8df;border-radius:12px;padding:12px;color:#9aa7b4;font-size:13px}
+  .slotrow .bk{flex:1;margin:0}
+  .daynav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .daynav input{flex:1} .daynav .btn{width:46px;flex:0 0 46px;padding:0;height:46px}
+  .load{display:flex;gap:4px;margin-top:8px} .load i{flex:1;height:6px;border-radius:3px;background:#e3e8ee} .load i.on{background:var(--brand)}
+  .bkbar{border:1px solid #cfe5dc;background:linear-gradient(135deg,#f3faf7,#e8f3ef);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--sh)}
+  .bkbar .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .bkbar .hd b{font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:var(--brand)}
+  .bkbar .prob{white-space:pre-line}
+  .steps{position:relative;display:grid;grid-template-columns:repeat(6,1fr);margin:16px 0 8px}
+  .steps .rail,.steps .fillr{position:absolute;top:10px;left:8.33%;height:2px;background:#cfd8df;right:8.33%}
+  .steps .fillr{background:var(--brand);right:auto;transition:width .6s ease}
+  .steps .st{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .steps .st i{width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #cfd8df;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:700;color:#9aa7b4}
+  .steps .st span{font-size:9.5px;line-height:1.15;color:var(--muted)}
+  .steps .st.ok i{background:var(--brand);border-color:var(--brand);color:#fff}
+  .steps .st.cur i{border-color:var(--brand);color:var(--brand);animation:bkPulse2 1.6s ease-in-out infinite}
+  .steps .st.cur span{color:var(--brand);font-weight:600}
+  @keyframes bkPulse2{0%,100%{box-shadow:0 0 0 3px rgba(15,94,74,.15)}50%{box-shadow:0 0 0 7px rgba(15,94,74,.05)}}
 </style>
 </head>
 <body>
@@ -551,7 +597,7 @@ let pushed = 0;
 function urlFor(c){
   if (c.view === 'asset') return '?v=' + encodeURIComponent(c.arg);
   if (c.view === 'part') return '?p=' + encodeURIComponent(c.arg);
-  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool'].indexOf(c.view) > -1) return '?page=' + c.view;
+  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool','booking'].indexOf(c.view) > -1) return '?page=' + c.view;
   if (c.view === 'restock') return '?page=restock' + (c.arg === 'count' ? '&mode=count' : '');
   if (c.view === 'home') return location.pathname;
   return null;
@@ -950,13 +996,14 @@ const IC = {
   log:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3.5-3.5"/>',
   car:'<path d="M5 16.5V11l2-5h10l2 5v5.5"/><path d="M3.5 11h17v5.5h-17z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
   qr:'<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5V20.5M18 14h2.5"/>',
+  book:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/><path d="M8.5 14.5l2.2 2.2 4.8-4.7"/>',
   scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>'
 };
 function tile(icon, title, desc, on, opt){
   opt = opt || {};
   const tag = opt.href ? 'a' : 'button';
   return '<' + tag + ' class="tile' + (opt.wide ? ' wide' : '') + (opt.admin ? ' ad' : '') + '"' + (opt.href ? ' href="' + opt.href + '"' : ' type="button" onclick="' + on + '"') + '>' +
-    '<span class="ic"><svg viewBox="0 0 24 24">' + IC[icon] + '</svg></span><span><b>' + title + (opt.admin ? '<span class="tag">Admin</span>' : '') + '</b><span class="d">' + desc + '</span></span></' + tag + '>';
+    '<span class="ic"><svg viewBox="0 0 24 24">' + IC[icon] + '</svg></span><span><b>' + title + (opt.admin ? '<span class="tag">Admin</span>' : '') + (opt.badge ? '<span class="tbadge">' + opt.badge + ' new</span>' : '') + '</b><span class="d">' + desc + '</span></span></' + tag + '>';
 }
 VIEWS.home = function(){
   setTitle(BOOT.appName);
@@ -971,6 +1018,9 @@ VIEWS.home = function(){
     (recent.length ? '<div class="chips">' + recent.map(r => '<span class="chip" data-v="' + h(r) + '">' + h(r) + '</span>').join('') + '</div>' : '') +
     '<div class="who"><span class="rb"><i></i>Logged in as ' + (isAdmin() ? 'Admin' : 'Mechanic') + '</span><button type="button" onclick="logout()">Log out</button></div>' +
     '</div>' +
+    (isAdmin() ? '<div class="sect">Workshop booking</div><div class="tiles">' +
+      tile('book', 'Maintenance booking', 'Requests from the bot, schedule and status', "go('booking')", {wide: true, admin: true, badge: BOOT.bookingNew || 0}) +
+    '</div>' : '') +
     '<div class="sect">Vehicles</div><div class="tiles">' +
       tile('cal', 'Maintenance calendar', 'Upcoming and overdue services', "go('calendar')", {wide: true}) +
       tile('car', 'Add vehicle / area', 'Register a new unit', "go('addVehicle')") +
@@ -1031,8 +1081,10 @@ VIEWS.asset = async function(id){
     (a.cls === 'Vehicle' ? '<button class="btn alt" id="bMaint">Scheduled maintenance</button>' : '') +
     '</div><div class="card"><h3>History <span class="muted small">(' + d.total + ')</span></h3><div id="hist"></div>' +
     '<button class="btn ghost hide" id="more">Load more</button></div>';
+  if (d.booking) html = bookingBar(d.booking, a) + html;
   app().innerHTML = html;
   bindItemPhoto(app(), () => VIEWS.asset(id));
+  if (d.booking) bindBookingBar(d.booking, a, m, () => VIEWS.asset(id));
   if (d.cost) costCard(d.cost);
   $('#bAct').onclick = () => go('activity', {asset: a});
   if ($('#bMaint')) $('#bMaint').onclick = () => go('maintenance', {asset: a, maint: m});
@@ -1091,12 +1143,13 @@ function histItem(x, i){
 }
 
 VIEWS.activity = function(arg){
-  const a = arg.asset;
+  const a = arg.asset, bk = arg.booking || null;
   setTitle((a.cls === 'Area' ? 'Area activity ' : 'Activity ') + a.id);
   app().onclick = null;
   const today = BOOT.config.today;
   app().innerHTML =
     '<div class="card"><b>' + h(a.id) + '</b> <span class="muted">' + h([a.type, a.dept].filter(x => x && x !== '-').join(' | ')) + '</span></div>' +
+    (bk ? '<div class="bkbar"><div class="hd"><b>Closing booking ' + h(bk.id) + '</b>' + bkPill('In progress') + '</div><div class="small muted" style="margin-top:4px">' + h(bk.service + ' - ' + bk.problem) + '</div></div>' : '') +
     '<div class="card">' +
     '<label>Date <span class="req">*</span></label><input type="date" id="f_date" value="' + today + '" max="' + today + '">' +
     '<div class="grid2"><div><label>Requested by</label><input id="f_req" list="reqList" placeholder="e.g. LOD Transport"></div>' +
@@ -1110,10 +1163,17 @@ VIEWS.activity = function(arg){
     '<label>Photos (evidence)' + (BOOT.config.requirePhotoActivity ? ' <span class="req">*</span>' : '') + '</label><div id="f_photos"></div>' +
     pinField() +
     '</div><button class="btn" id="save">Save and send to Telegram</button>';
-  const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
+  const mech = mechPicker($('#f_mech'), bk && bk.mechanics ? bk.mechanics.split(/\s*,\s*/) : undefined), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
   const fees = a.fee ? feePicker($('#f_fees')) : null;
+  if (bk) {
+    $('#f_req').value = bk.requester + (bk.dept ? ' (' + bk.dept + ')' : '');
+    $('#f_wo').value = bk.id;
+    $('#f_job').value = bk.findings ? bk.findings : bk.service + ': ' + bk.problem;
+    $('#f_notes').value = 'Booking ' + bk.id + ' - problem reported: ' + bk.problem;
+  }
   $('#save').onclick = async () => {
     const f = {
+      bookingId: bk ? bk.id : '',
       assetId: a.id, date: $('#f_date').value, requestedBy: $('#f_req').value, woNumber: $('#f_wo').value,
       job: $('#f_job').value, mechanics: mech.get(), parts: parts.get(), fees: fees ? fees.get() : [], notes: $('#f_notes').value,
       photos: photos.get(), pin: readPin()
@@ -1128,7 +1188,7 @@ VIEWS.activity = function(arg){
 };
 
 VIEWS.maintenance = function(arg){
-  const a = arg.asset, m = arg.maint || {};
+  const a = arg.asset, m = arg.maint || {}, bk = arg.booking || null;
   setTitle('Maintenance ' + a.id);
   app().onclick = null;
   const C = BOOT.config, today = C.today;
@@ -1137,6 +1197,7 @@ VIEWS.maintenance = function(arg){
   app().innerHTML =
     '<div class="card"><b>' + h(a.id) + '</b> <span class="muted">' + h(a.type + ' | ' + a.dept) + '</span>' +
     (m.lastDate ? '<div class="small muted">Last: ' + h(m.lastDate + ' - ' + m.lastType) + '</div>' : '') + '</div>' +
+    (bk ? '<div class="bkbar"><div class="hd"><b>Closing booking ' + h(bk.id) + '</b>' + bkPill('In progress') + '</div><div class="small muted" style="margin-top:4px">' + h(bk.service + ' - ' + bk.problem) + '</div></div>' : '') +
     '<div class="card">' +
     '<div class="grid2 dt"><div><label>Date <span class="req">*</span></label><input type="date" id="f_date" value="' + today + '" max="' + today + '"></div>' +
     '<div><label>Type <span class="req">*</span></label><select id="f_type">' + C.maintTypes.map(t => '<option' + (t === type0 ? ' selected' : '') + '>' + h(t) + '</option>').join('') + '</select></div></div>' +
@@ -1162,8 +1223,9 @@ VIEWS.maintenance = function(arg){
   app().querySelectorAll('.group').forEach(g => g.addEventListener('click', e => { if (e.target.dataset.act) e.target.classList.toggle('on'); }));
   $('#allChecked').onclick = () => app().querySelectorAll('.group [data-act="Checked"]').forEach(c => c.classList.add('on'));
 
-  const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
+  const mech = mechPicker($('#f_mech'), bk && bk.mechanics ? bk.mechanics.split(/\s*,\s*/) : undefined), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
   const fees = a.fee ? feePicker($('#f_fees')) : null;
+  if (bk && $('#f_pnote')) $('#f_pnote').value = 'Booking ' + bk.id + (bk.findings ? ' - findings: ' + bk.findings : ' - ' + bk.problem);
   $('#save').onclick = async () => {
     const groups = {}; let missing = '';
     app().querySelectorAll('.group').forEach(g => {
@@ -1173,6 +1235,7 @@ VIEWS.maintenance = function(arg){
     });
     if (missing) return toast('Fill in ' + missing);
     const f = {
+      bookingId: bk ? bk.id : '',
       assetId: a.id, date: $('#f_date').value, type: $('#f_type').value, washing: wash,
       mechanics: mech.get(), groups, parts: parts.get(), fees: fees ? fees.get() : [], partsNote: $('#f_pnote').value,
       nextDate: $('#f_next').value, nextType: $('#f_ntype').value, photos: photos.get(), pin: readPin()
@@ -1364,6 +1427,158 @@ VIEWS.jobs = async function(){
     b.disabled = false; b.textContent = 'Show jobs';
   };
 };
+
+// ---------- maintenance booking
+const BK_STEPS = ['Confirmed', 'In workshop', 'Inspection', 'In progress', 'Waiting for parts', 'Done'];
+const IC_CAL = '<svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>';
+function bkPill(st){ return '<span class="bs bs-' + h(String(st).replace(/ /g, '-')) + '">' + h(st) + '</span>'; }
+function bkISO(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function bkShift(iso, n){ const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return bkISO(d); }
+function bkNice(iso, time){ if (!iso) return '-'; return new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short', year:'numeric'}) + (time ? ', ' + time : ''); }
+function bkThumbs(ids){ return ids && ids.length ? '<div class="thumbs">' + ids.map(id => '<a href="https://drive.google.com/file/d/' + h(id) + '/view" target="_blank"><img loading="lazy" src="' + itemImg(id, 200) + '" onerror="this.style.display=\'none\'"></a>').join('') + '</div>' : ''; }
+function bkCard(b, full){
+  const when = b.date ? bkNice(b.date, b.time) : bkNice(b.prefDate, b.prefTime) + ' (requested)';
+  return '<div class="bk" data-bk="' + h(b.id) + '"><div class="t1"><div><div class="vid">' + h(b.vehicle) + '<span class="ct ct-' + h(b.custType) + '">' + h(b.custType) + '</span></div>' +
+    '<div class="meta">' + h([b.vehicleType, b.dept].filter(Boolean).join(' · ')) + '</div></div>' + bkPill(b.status) + '</div>' +
+    '<div class="when">' + IC_CAL + h(when) + '</div>' +
+    '<div class="prob"><b>' + h(b.service) + '</b> - ' + h(b.problem) + '</div>' + bkThumbs(b.photos) +
+    (b.findings ? '<div class="prob"><b>Inspection:</b> ' + h(b.findings) + '</div>' + bkThumbs(b.findPhotos) : '') +
+    (b.partsWaiting && b.status === 'Waiting for parts' ? '<div class="prob"><b>Waiting for:</b> ' + h(b.partsWaiting) + '</div>' : '') +
+    '<div class="meta" style="margin-top:8px">' + h(b.id) + ' · by ' + h(b.requester) + (b.tgUser ? ' ' + h(b.tgUser) : '') + (b.phone ? ' · ' + h(b.phone) : '') + (b.mechanics ? ' · Mechanics: ' + h(b.mechanics) : '') + '</div>' +
+    (b.note ? '<div class="meta"><b>Admin note:</b> ' + h(b.note) + '</div>' : '') +
+    (b.recordId ? '<div class="meta"><b>Record:</b> ' + h(b.recordId) + (b.pdf ? ' · <a href="' + h(b.pdf) + '" target="_blank">Job Completion PDF</a>' : '') + '</div>' : '') +
+    (b.status === 'Requested' ? '<div class="acts"><button class="btn" data-a="confirm">Confirm</button><button class="btn alt" data-a="resch">Reschedule</button><button class="btn ghost" data-a="reject">Reject</button></div>'
+      : b.status === 'Confirmed' ? '<div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn alt" data-a="resch">Reschedule</button><button class="btn ghost" data-a="reject">Cancel</button></div>' : '') +
+    '<div class="frm hide"></div>' +
+    (full && b.history ? '<div class="hist">' + h(b.history) + '</div>' : '') + '</div>';
+}
+VIEWS.booking = async function(arg){
+  setTitle('Maintenance booking'); app().onclick = null;
+  const pin = await adminPin();
+  if (!pin) { app().innerHTML = '<div class="card">Admin PIN needed.</div>'; return; }
+  loading();
+  let D;
+  try { D = await api('apiBkList', pin); } catch(e){ return showError(e); }
+  let tab = (arg && arg.tab) || store.get('bkTab') || 'new', day = (arg && arg.day) || D.today;
+  const groups = {
+    new: D.items.filter(b => b.status === 'Requested'),
+    active: D.items.filter(b => ['In workshop', 'Inspection', 'In progress', 'Waiting for parts'].indexOf(b.status) > -1),
+    upcoming: D.items.filter(b => b.status === 'Confirmed'),
+    history: D.items.filter(b => ['Done', 'Rejected', 'Cancelled'].indexOf(b.status) > -1).reverse()
+  };
+  BOOT.bookingNew = groups.new.length;
+  const draw = () => {
+    store.set('bkTab', tab);
+    const tabs = [['new', 'New requests', groups.new.length], ['schedule', 'Schedule'], ['upcoming', 'Confirmed', 0], ['active', 'In workshop', 0], ['history', 'History', 0]];
+    let body = '';
+    if (tab === 'schedule') {
+      const list = D.items.filter(b => ['Rejected', 'Cancelled'].indexOf(b.status) < 0 && (b.date || b.prefDate) === day);
+      const used = D.slots.filter(t => list.some(b => (b.time || b.prefTime) === t)).length;
+      body = '<div class="daynav"><button class="btn ghost" data-day="-1">&lsaquo;</button><input type="date" id="bk_day" value="' + day + '"><button class="btn ghost" data-day="1">&rsaquo;</button></div>' +
+        '<div class="card" style="padding:12px 14px"><b>' + h(bkNice(day)) + '</b><div class="meta small muted">' + used + ' of ' + D.slots.length + ' slots used (one service bay)</div>' +
+        '<div class="load">' + D.slots.map(t => '<i class="' + (list.some(b => (b.time || b.prefTime) === t) ? 'on' : '') + '"></i>').join('') + '</div></div>' +
+        D.slots.map(t => { const bs = list.filter(b => (b.time || b.prefTime) === t);
+          return '<div class="slotrow"><div class="tm">' + t + '</div>' + (bs.length ? '<div style="flex:1">' + bs.map(b => bkCard(b)).join('') + '</div>' : '<div class="free">Free</div>') + '</div>'; }).join('') +
+        (list.filter(b => D.slots.indexOf(b.time || b.prefTime) < 0).map(b => bkCard(b)).join(''));
+    } else {
+      const g = groups[tab];
+      body = g.length ? g.map(b => bkCard(b, tab === 'history' || tab === 'active')).join('') : '<div class="card muted">' + ({new: 'No new requests.', upcoming: 'No confirmed bookings.', active: 'No vehicle in the workshop.', history: 'Nothing yet.'}[tab]) + '</div>';
+    }
+    app().innerHTML = '<div class="bktabs">' + tabs.map(x => '<span class="' + (x[0] === tab ? 'on' : '') + '" data-tab="' + x[0] + '">' + x[1] + (x[2] ? '<i>' + x[2] + '</i>' : '') + '</span>').join('') + '</div>' + body +
+      '<div class="small muted" style="text-align:center;margin-top:10px">Customers send requests from the work order bot. Mechanics move the status from the vehicle page (scan the QR).</div>';
+    const di = $('#bk_day'); if (di) di.onchange = () => { day = di.value || D.today; draw(); };
+  };
+  const reload = async (t) => { try { D = await api('apiBkList', pin); } catch(e){ return toast(e.message); } VIEWS.booking({tab: t || tab, day}); };
+  app().onclick = async e => {
+    const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; return draw(); }
+    const dn = e.target.closest('[data-day]'); if (dn) { day = bkShift(day, +dn.dataset.day); return draw(); }
+    const card = e.target.closest('[data-bk]'); if (!card) return;
+    const b = D.items.find(x => x.id === card.dataset.bk), frm = card.querySelector('.frm');
+    const a = e.target.closest('[data-a]') && e.target.closest('[data-a]').dataset.a;
+    if (!a) return;
+    const run = async (btn, fn) => { btn.disabled = true; try { const r = await fn(); toast(b.id + ' ' + r.status + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''), 5000); reload(); } catch(err){ toast(err.message, 6000); btn.disabled = false; } };
+    if (a === 'confirm') return run(e.target, () => api('apiBkConfirm', pin, b.id, ''));
+    if (a === 'resch') {
+      const d0 = b.date || b.prefDate || D.today;
+      frm.classList.remove('hide');
+      frm.innerHTML = '<div class="grid2"><div><label>New date</label><input type="date" data-f="d" value="' + d0 + '" min="' + D.today + '"></div>' +
+        '<div><label>Time</label><select data-f="t">' + D.slots.map(t => '<option' + (t === (b.time || b.prefTime) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></div></div>' +
+        '<label>Reason (sent to the customer)</label><textarea data-f="r" style="min-height:60px" placeholder="e.g. The mechanic team is full that day"></textarea>' +
+        '<button class="btn" data-a="doResch" style="margin-top:10px">Reschedule and send message</button>';
+      return;
+    }
+    if (a === 'reject') {
+      frm.classList.remove('hide');
+      frm.innerHTML = '<label>Reason (sent to the customer)</label><textarea data-f="r" style="min-height:60px"></textarea>' +
+        '<button class="btn" data-a="doReject" style="margin-top:10px;background:#b42318">' + (b.status === 'Confirmed' ? 'Cancel booking' : 'Reject request') + ' and send message</button>';
+      return;
+    }
+    const v = k => (frm.querySelector('[data-f="' + k + '"]') || {}).value || '';
+    if (a === 'doResch') { if (!v('r').trim()) return toast('Write the reason'); return run(e.target, () => api('apiBkReschedule', pin, b.id, v('d'), v('t'), v('r'))); }
+    if (a === 'doReject') { if (!v('r').trim()) return toast('Write the reason'); return run(e.target, () => api('apiBkReject', pin, b.id, v('r'))); }
+  };
+  draw();
+};
+
+/** Booking banner on the vehicle page: mechanic moves the job on. */
+function bookingBar(b, asset){
+  const cur = BK_STEPS.indexOf(b.status);
+  const steps = '<div class="steps"><div class="rail"></div><div class="fillr" style="width:' + (Math.max(0, cur) / 5 * 83.34).toFixed(2) + '%"></div>' + BK_STEPS.map((s, i) =>
+    '<div class="st' + (i < cur ? ' ok' : i === cur ? ' cur' : '') + '"><i>' + (i < cur ? '&#10003;' : i + 1) + '</i><span>' + h(s.replace('Waiting for parts', 'Waiting parts')) + '</span></div>').join('') + '</div>';
+  const act = {
+    'Confirmed': '<button class="btn" data-bka="arrive">Vehicle arrived - In workshop</button>',
+    'In workshop': '<button class="btn" data-bka="inspect">Write inspection findings</button>',
+    'Inspection': '<div class="grid2"><button class="btn" data-bka="start">Start work</button><button class="btn alt" data-bka="parts">Waiting for parts</button></div>',
+    'In progress': '<div class="grid2"><button class="btn" data-bka="done">Done</button><button class="btn alt" data-bka="parts">Waiting for parts</button></div>',
+    'Waiting for parts': '<button class="btn" data-bka="start">Parts arrived - continue work</button>'
+  }[b.status] || '';
+  return '<div class="bkbar" id="bkbar"><div class="hd"><b>Workshop booking ' + h(b.id) + '</b>' + bkPill(b.status) + '</div>' +
+    '<div class="meta small muted" style="margin-top:4px">' + h(bkNice(b.date, b.time)) + ' · ' + h(b.requester) + ' (' + h(b.dept) + ')<span class="ct ct-' + h(b.custType) + '">' + h(b.custType) + '</span></div>' +
+    steps + '<div class="prob" style="font-size:13.5px"><b>' + h(b.service) + '</b> - ' + h(b.problem) + '</div>' + bkThumbs(b.photos) +
+    (b.findings ? '<div class="prob" style="margin-top:8px;font-size:13.5px"><b>Inspection:</b> ' + h(b.findings) + '</div>' + bkThumbs(b.findPhotos) : '') +
+    (b.status === 'Waiting for parts' ? '<div class="prob" style="margin-top:8px;font-size:13.5px"><b>Waiting for:</b> ' + h(b.partsWaiting) + '</div>' : '') +
+    '<div style="margin-top:12px" id="bk_act">' + act + '</div><div id="bk_frm"></div></div>';
+}
+function bindBookingBar(b, asset, maint, reload){
+  const bar = $('#bkbar'); if (!bar) return;
+  const pinOk = () => { const p = photoPin(); if (BOOT.config.needSubmitPin && !p) { toast('Workshop PIN needed'); return null; } return p; };
+  const send = async (btn, f) => {
+    const p = pinOk(); if (p === null) return;
+    btn.disabled = true; const txt = btn.textContent; btn.textContent = 'Saving...';
+    try { const r = await api('apiBkStatus', Object.assign({pin: p, id: b.id}, f));
+      toast(b.id + ': ' + r.status + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : '\nCustomer notified on Telegram'), 5000); reload(); }
+    catch(e){ if (/PIN/i.test(e.message)) store.set('pin', ''); toast(e.message, 6000); btn.disabled = false; btn.textContent = txt; }
+  };
+  bar.onclick = e => {
+    const x = e.target.closest('[data-bka]'); if (!x) return;
+    const a = x.dataset.bka, frm = $('#bk_frm');
+    if (a === 'arrive') return send(x, {status: 'In workshop'});
+    if (a === 'start') return send(x, {status: 'In progress'});
+    if (a === 'inspect') {
+      frm.innerHTML = '<label>Inspection findings <span class="req">*</span></label><textarea id="bk_find" placeholder="1. ...&#10;2. ..."></textarea>' +
+        '<label>Mechanics</label><div id="bk_mech"></div><label>Photos</label><div id="bk_ph"></div>' +
+        '<button class="btn" id="bk_save" style="margin-top:12px">Save findings and notify customer</button>';
+      $('#bk_act').classList.add('hide');
+      const mech = mechPicker($('#bk_mech')), ph = photoPicker($('#bk_ph'));
+      $('#bk_save').onclick = () => { const v = $('#bk_find').value.trim(); if (!v) return toast('Write the findings');
+        mech.remember(); send($('#bk_save'), {status: 'Inspection', findings: v, mechanics: mech.get(), photos: ph.get()}); };
+      return;
+    }
+    if (a === 'parts') {
+      frm.innerHTML = '<label>Which parts are needed? <span class="req">*</span></label><input id="bk_parts" placeholder="e.g. Brake pad front x2">' +
+        '<button class="btn" id="bk_psave" style="margin-top:10px">Set Waiting for parts</button>';
+      $('#bk_psave').onclick = () => { const v = $('#bk_parts').value.trim(); if (!v) return toast('Write the parts'); send($('#bk_psave'), {status: 'Waiting for parts', parts: v}); };
+      return;
+    }
+    if (a === 'done') {
+      frm.innerHTML = '<div class="small muted" style="margin:10px 0 6px">Fill in the job record. The booking closes when it is saved' +
+        (b.custType === 'External' ? ' and the Job Completion PDF is sent to the customer.' : b.custType === 'Internal' ? '; the Job Completion goes in the monthly report.' : '.') + '</div>' +
+        '<div class="grid2"><button class="btn" id="bk_toAct">Activity / repair</button>' + (asset.cls === 'Vehicle' ? '<button class="btn alt" id="bk_toMaint">Scheduled maintenance</button>' : '') + '</div>';
+      $('#bk_toAct').onclick = () => go('activity', {asset: asset, booking: b});
+      if ($('#bk_toMaint')) $('#bk_toMaint').onclick = () => go('maintenance', {asset: asset, maint: maint, booking: b});
+    }
+  };
+}
 
 // ---------- history record detail
 VIEWS.record = function(arg){
