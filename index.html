@@ -1467,6 +1467,7 @@ VIEWS.booking = async function(arg){
     history: D.items.filter(b => ['Done', 'Rejected', 'Cancelled'].indexOf(b.status) > -1).reverse()
   };
   BOOT.bookingNew = groups.new.length;
+  if (D.needLogo) api('apiBkLogo', pin, DR.LOGO).catch(() => {});   // once: logo for the external Job Completion PDF
   const draw = () => {
     store.set('bkTab', tab);
     const tabs = [['new', 'New requests', groups.new.length], ['schedule', 'Schedule'], ['upcoming', 'Confirmed', 0], ['active', 'In workshop', 0], ['history', 'History', 0]];
