@@ -341,6 +341,33 @@
   #login .scene .leaf{transform-box:fill-box;transform-origin:bottom center;animation:lgLeaf 3.6s ease-in-out infinite}
   #login .scene .leaf.l2{animation-delay:-1.8s}
   @keyframes lgLeaf{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+  #login .scene .lamp .cone{animation:lgCone 3.5s ease-in-out infinite}
+  #login .scene .lamp.l2 .cone{animation-delay:-1.7s}
+  @keyframes lgCone{0%,100%{opacity:.75}50%{opacity:.4}}
+  #login .scene .swing{transform-box:fill-box;transform-origin:50% 0;animation:lgSwing 3s ease-in-out infinite}
+  #login .scene .swing.s2{animation-delay:-1s} #login .scene .swing.s3{animation-delay:-2s}
+  @keyframes lgSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  #login .scene .fill{transform-box:fill-box;transform-origin:left;animation:lgFill 4s ease-in-out infinite}
+  @keyframes lgFill{0%{transform:scaleX(.15);fill:#f2b84b}45%{fill:#2fbf8a}80%,100%{transform:scaleX(1);fill:#2fbf8a}}
+  #login .scene .bolt{transform-box:fill-box;transform-origin:center;animation:lgBolt 1.4s ease-in-out infinite}
+  @keyframes lgBolt{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+  #login .scene .flow{animation:lgFlow .9s linear infinite}
+  @keyframes lgFlow{to{stroke-dashoffset:-12}}
+  #login .scene .port{animation:lgBolt 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  #login .scene .hl{animation:lgHl 2.4s ease-in-out infinite}
+  @keyframes lgHl{0%,100%{fill:#fff3b0}50%{fill:#ffffff}}
+  #login .scene .glare{animation:lgGlare 5s ease-in-out infinite}
+  @keyframes lgGlare{0%{transform:skewX(-20deg) translateX(0)}60%,100%{transform:skewX(-20deg) translateX(190px)}}
+  #login .scene .shine{animation:lgFloorShine 6s ease-in-out infinite}
+  @keyframes lgFloorShine{0%{transform:skewX(-20deg) translateX(0)}70%,100%{transform:skewX(-20deg) translateX(700px)}}
+  #login .scene .lift{animation:lgLift 6s ease-in-out infinite}
+  @keyframes lgLift{0%,15%,100%{transform:translateY(0)}45%,80%{transform:translateY(-20px)}}
+  #login .scene .wheel{transform-box:fill-box;transform-origin:center;animation:lgSpin 2.2s linear infinite}
+  #login .scene .spark{animation:lgSpark .7s steps(2) infinite}
+  @keyframes lgSpark{0%{opacity:1}100%{opacity:0}}
+  #login .scene .arm2{transform-box:fill-box;transform-origin:0% 0%;animation:lgArm2 1.2s ease-in-out infinite}
+  @keyframes lgArm2{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
+  @media (prefers-reduced-motion:reduce){#login *,#login{animation-duration:.01s!important;animation-iteration-count:1!important}}
   @media (max-width:760px){
     #login{align-items:flex-start;padding:14px 12px}
     #login .lcard{grid-template-columns:1fr;border-radius:20px}
@@ -368,69 +395,87 @@
   <div class="lcard">
     <div class="art">
       <svg class="scene" viewBox="0 0 480 296" xmlns="http://www.w3.org/2000/svg">
-  <defs><clipPath id="lgWin"><rect x="356" y="30" width="104" height="78" rx="6"/></clipPath>
-  <pattern id="lgGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="1"/></pattern></defs>
-  <rect width="480" height="330" fill="#1f5d4b"/><rect width="480" height="330" fill="url(#lgGrid)"/>
-  <circle cx="420" cy="40" r="110" fill="#2a6b58" opacity=".55"/><circle cx="40" cy="300" r="90" fill="#2a6b58" opacity=".5"/>
-  <!-- window with bus outside -->
-  <g class="fl d2"><rect x="350" y="24" width="116" height="90" rx="10" fill="#e9eef0"/>
-   <g clip-path="url(#lgWin)"><rect x="356" y="30" width="104" height="78" fill="#cfe9f2"/><circle cx="440" cy="48" r="9" fill="#f6d27a"/>
-    <rect x="356" y="92" width="104" height="16" fill="#9fcf9a"/>
-    <g class="bus"><rect x="356" y="72" width="44" height="20" rx="5" fill="#0f5e4a"/><rect x="360" y="76" width="8" height="7" rx="1.5" fill="#d8f1ea"/><rect x="371" y="76" width="8" height="7" rx="1.5" fill="#d8f1ea"/><rect x="382" y="76" width="8" height="7" rx="1.5" fill="#d8f1ea"/><rect x="393" y="76" width="5" height="7" rx="1.5" fill="#d8f1ea"/><circle cx="366" cy="93" r="3.5" fill="#203038"/><circle cx="391" cy="93" r="3.5" fill="#203038"/></g></g>
-   <path d="M408 30v78M356 69h104" stroke="#e9eef0" stroke-width="5"/></g>
+  <defs>
+   <pattern id="lgGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="1"/></pattern>
+   <linearGradient id="lgCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c9" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c9" stop-opacity="0"/></linearGradient>
+   <linearGradient id="lgShine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+   <clipPath id="lgFloor"><rect x="0" y="238" width="480" height="58"/></clipPath>
+   <clipPath id="lgWin"><rect x="78" y="146" width="150" height="26" rx="4"/></clipPath>
+  </defs>
+  <rect width="480" height="296" fill="#1f5d4b"/><rect width="480" height="296" fill="url(#lgGrid)"/>
+  <circle cx="250" cy="120" r="150" fill="#256652" opacity=".5"/>
+  <rect width="480" height="10" fill="#164b3d"/>
+  <!-- lamps -->
+  <g class="lamp"><path d="M196 10v18" stroke="#0f3b30" stroke-width="2"/><path d="M184 34h24l-4-8h-16z" fill="#e9eef0"/><polygon class="cone" points="186,34 206,34 250,150 142,150" fill="url(#lgCone)"/></g>
+  <g class="lamp l2"><path d="M330 10v18" stroke="#0f3b30" stroke-width="2"/><path d="M318 34h24l-4-8h-16z" fill="#e9eef0"/><polygon class="cone" points="320,34 340,34 390,160 270,160" fill="url(#lgCone)"/></g>
+  <!-- tools hanging on the wall -->
+  <g fill="#2f7a64"><rect x="232" y="56" width="52" height="4" rx="2"/>
+   <g class="swing"><rect x="238" y="60" width="4" height="26" rx="2"/><circle cx="240" cy="90" r="5"/></g>
+   <g class="swing s2"><rect x="256" y="60" width="4" height="22" rx="2"/><rect x="250" y="82" width="16" height="7" rx="2"/></g>
+   <g class="swing s3"><rect x="273" y="60" width="3" height="18" rx="1.5"/><rect x="271" y="78" width="7" height="14" rx="2"/></g></g>
   <!-- service due card -->
-  <g class="fl"><rect x="22" y="26" width="104" height="62" rx="10" fill="#fff"/><text x="34" y="44" font-size="8" font-weight="700" fill="#0f5e4a" font-family="Poppins,sans-serif" letter-spacing=".5">SERVICE DUE</text>
-   <text x="34" y="64" font-size="15" font-weight="700" fill="#14212b" font-family="Poppins,sans-serif">3 units</text>
-   <path d="M34 77l14-5 12 3 14-7 14 2 16-6" fill="none" stroke="#1f7a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
-  <!-- stock bars card -->
-  <g class="fl d1"><rect x="148" y="18" width="96" height="64" rx="10" fill="#fff"/><text x="158" y="34" font-size="7.5" font-weight="700" fill="#5d6b76" font-family="Poppins,sans-serif" letter-spacing=".4">SPARE PARTS</text>
-   <g><rect class="bar" x="160" y="52" width="9" height="20" rx="2" fill="#1f7a5f"/><rect class="bar" x="174" y="46" width="9" height="26" rx="2" fill="#1f7a5f"/><rect class="bar" x="188" y="56" width="9" height="16" rx="2" fill="#1f7a5f"/><rect class="bar" x="202" y="42" width="9" height="30" rx="2" fill="#1f7a5f"/><rect class="bar" x="216" y="50" width="9" height="22" rx="2" fill="#f2b84b"/></g></g>
-  <!-- calendar -->
-  <g class="fl d3"><rect x="22" y="108" width="64" height="74" rx="8" fill="#fff"/><path d="M22 116a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H22z" fill="#e8673a"/>
-   <text id="lgMon" x="54" y="120" font-size="8" font-weight="700" fill="#fff" text-anchor="middle" font-family="Poppins,sans-serif">DEC</text>
-   <text id="lgDay" x="54" y="157" font-size="26" font-weight="700" fill="#14212b" text-anchor="middle" font-family="Poppins,sans-serif">9</text>
-   <g fill="#cfe1da"><rect x="32" y="166" width="9" height="5" rx="1.5"/><rect x="44" y="166" width="9" height="5" rx="1.5"/><rect x="56" y="166" width="9" height="5" rx="1.5"/></g><rect x="68" y="166" width="9" height="5" rx="1.5" fill="#f2b84b"/></g>
+  <g class="fl"><rect x="18" y="22" width="98" height="58" rx="10" fill="#fff"/><text x="29" y="39" font-size="7.5" font-weight="700" fill="#0f5e4a" font-family="Poppins,sans-serif" letter-spacing=".5">SERVICE DUE</text>
+   <text x="29" y="58" font-size="14" font-weight="700" fill="#14212b" font-family="Poppins,sans-serif">3 units</text>
+   <path d="M29 70l13-4 11 3 13-6 13 2 15-5" fill="none" stroke="#1f7a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <!-- battery card -->
+  <g class="fl d1"><rect x="120" y="70" width="112" height="50" rx="10" fill="#fff"/>
+   <text x="131" y="86" font-size="7.5" font-weight="700" fill="#5d6b76" font-family="Poppins,sans-serif" letter-spacing=".4">BATTERY 72V</text>
+   <path class="bolt" d="M214 76l-6 9h5l-3 8 8-11h-5l3-6z" fill="#f2b84b"/>
+   <rect x="131" y="94" width="84" height="15" rx="4" fill="none" stroke="#1f7a5f" stroke-width="2"/><rect x="216" y="98" width="4" height="7" rx="1.5" fill="#1f7a5f"/>
+   <rect class="fill" x="134" y="97" width="78" height="9" rx="2" fill="#2fbf8a"/></g>
   <!-- tools check card -->
-  <g class="fl d1"><rect x="370" y="128" width="92" height="96" rx="10" fill="#fff"/><text x="380" y="144" font-size="7.5" font-weight="700" fill="#0f5e4a" font-family="Poppins,sans-serif" letter-spacing=".4">TOOLS CHECK</text>
-   <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="ck" d="M381 160l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/><path class="ck c2" d="M381 180l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/><path class="ck c3" d="M381 200l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/></g>
-   <g fill="#dbe7e2"><rect x="398" y="158" width="52" height="6" rx="3"/><rect x="398" y="178" width="44" height="6" rx="3"/><rect x="398" y="198" width="50" height="6" rx="3"/></g></g>
-  <!-- gears -->
-  <g transform="translate(300 64)"><path class="gear" d="M0-15l3.2 0 1 4.3 3.4 1.4 3.8-2.3 2.3 2.3-2.3 3.8 1.4 3.4 4.3 1v3.2l-4.3 1-1.4 3.4 2.3 3.8-2.3 2.3-3.8-2.3-3.4 1.4-1 4.3h-3.2l-1-4.3-3.4-1.4-3.8 2.3-2.3-2.3 2.3-3.8-1.4-3.4-4.3-1v-3.2l4.3-1 1.4-3.4-2.3-3.8 2.3-2.3 3.8 2.3 3.4-1.4z" fill="none" stroke="#bfe8d8" stroke-width="2" opacity=".75"/></g>
-  <g transform="translate(322 92) scale(.6)"><path class="gear rev" d="M0-15l3.2 0 1 4.3 3.4 1.4 3.8-2.3 2.3 2.3-2.3 3.8 1.4 3.4 4.3 1v3.2l-4.3 1-1.4 3.4 2.3 3.8-2.3 2.3-3.8-2.3-3.4 1.4-1 4.3h-3.2l-1-4.3-3.4-1.4-3.8 2.3-2.3-2.3 2.3-3.8-1.4-3.4-4.3-1v-3.2l4.3-1 1.4-3.4-2.3-3.8 2.3-2.3 3.8 2.3 3.4-1.4z" fill="none" stroke="#f2b84b" stroke-width="3" opacity=".8"/></g>
-  <!-- sparkles -->
-  <path class="tw" d="M262 112l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#cfe9c7" opacity=".8"/>
-  <path class="tw d1" d="M112 110l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#cfe9c7"/>
-  <!-- mechanic -->
-  <g transform="translate(150 118)">
-   <path d="M18 160c0-40 22-62 62-62s62 22 62 62z" fill="#0f4436"/>
-   <path d="M60 104l20 22 20-22" fill="#0b382c"/><rect x="66" y="120" width="28" height="22" rx="3" fill="#145a47"/><circle cx="80" cy="131" r="5" fill="#f2b84b"/>
-   <g class="head"><rect x="70" y="86" width="20" height="16" rx="6" fill="#d9a07a"/>
-    <circle cx="80" cy="64" r="26" fill="#e7b48c"/>
-    <path d="M54 60a26 26 0 0 1 52 0z" fill="#145a47"/><rect x="50" y="56" width="62" height="8" rx="4" fill="#0f4436"/><path d="M106 58h14a4 4 0 0 1 0 8h-14z" fill="#0f4436"/>
-    <circle cx="54" cy="68" r="5" fill="#e0a882"/>
-    <g class="blink"><circle cx="72" cy="71" r="2.6" fill="#2b2b2b"/><circle cx="90" cy="71" r="2.6" fill="#2b2b2b"/></g>
-    <path d="M73 81q7 6 14 0" fill="none" stroke="#9b5a3c" stroke-width="2.2" stroke-linecap="round"/></g>
+  <g class="fl d2"><rect x="364" y="22" width="98" height="78" rx="10" fill="#fff"/><text x="374" y="38" font-size="7.5" font-weight="700" fill="#0f5e4a" font-family="Poppins,sans-serif" letter-spacing=".4">BUGGY SERVICE</text>
+   <g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="ck" d="M375 52l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/><path class="ck c2" d="M375 69l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/><path class="ck c3" d="M375 86l4 4 7-8" stroke="#1f7a5f" stroke-width="2.4"/></g>
+   <g fill="#dbe7e2"><rect x="392" y="50" width="56" height="6" rx="3"/><rect x="392" y="67" width="46" height="6" rx="3"/><rect x="392" y="84" width="52" height="6" rx="3"/></g></g>
+  <path class="tw" d="M300 112l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#cfe9c7" opacity=".8"/>
+  <path class="tw d1" d="M128 132l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#cfe9c7"/>
+  <!-- floor -->
+  <rect x="0" y="236" width="480" height="60" fill="#163f35"/><rect x="0" y="236" width="480" height="3" fill="#2b6f5b"/>
+  <g stroke="#1d4e42" stroke-width="2"><path d="M0 262h480"/><path d="M60 239l-30 57M160 239l-12 57M260 239l6 57M360 239l24 57M450 239l40 57"/></g>
+  <g clip-path="url(#lgFloor)"><rect class="shine" x="-120" y="236" width="90" height="60" fill="url(#lgShine)" transform="skewX(-20)"/></g>
+  <!-- charger -->
+  <g><rect x="16" y="150" width="26" height="86" rx="6" fill="#e9eef0"/><rect x="21" y="158" width="16" height="20" rx="3" fill="#0f5e4a"/>
+   <path class="bolt" d="M31 160l-5 8h4l-2 7 7-10h-4l2-5z" fill="#7ff0c4"/><rect x="21" y="186" width="16" height="4" rx="2" fill="#c3ccd1"/>
+   <path d="M38 200C46 250 74 250 78 206" fill="none" stroke="#203038" stroke-width="5" stroke-linecap="round"/>
+   <path class="flow" d="M38 200C46 250 74 250 78 206" fill="none" stroke="#7ff0c4" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 9"/></g>
+  <!-- EV bus -->
+  <g><rect x="68" y="124" width="70" height="8" rx="3" fill="#cfd8dc"/><rect x="148" y="124" width="60" height="8" rx="3" fill="#cfd8dc"/>
+   <path d="M60 140a12 12 0 0 1 12-12h158a20 20 0 0 1 20 20v70a8 8 0 0 1-8 8H68a8 8 0 0 1-8-8z" fill="#f4f7f6"/>
+   <rect x="60" y="196" width="190" height="14" fill="#0f5e4a"/><rect x="60" y="210" width="190" height="16" rx="6" fill="#e3e9ea"/>
+   <rect x="78" y="146" width="150" height="26" rx="4" fill="#2c4a52"/>
+   <g clip-path="url(#lgWin)"><rect class="glare" x="60" y="140" width="24" height="40" fill="rgba(255,255,255,.28)" transform="skewX(-20)"/></g>
+   <path d="M108 146v26M138 146v26M168 146v26M198 146v26" stroke="#f4f7f6" stroke-width="3"/>
+   <path d="M232 146h8a6 6 0 0 1 6 6v26h-14z" fill="#2c4a52"/>
+   <rect x="208" y="176" width="18" height="34" rx="2" fill="#dfe6e7" stroke="#c3ccd1"/>
+   <text x="104" y="190" font-size="11" font-weight="700" fill="#0f5e4a" font-family="Poppins,sans-serif">EV</text><path d="M124 180l-5 7h4l-2 6 7-9h-4l2-4z" fill="#f2b84b"/>
+   <circle class="port" cx="78" cy="204" r="4" fill="#7ff0c4"/>
+   <rect class="hl" x="243" y="200" width="7" height="6" rx="2" fill="#fff3b0"/>
+   <circle cx="100" cy="228" r="15" fill="#203038"/><circle cx="100" cy="228" r="6" fill="#9aa8ad"/><circle cx="214" cy="228" r="15" fill="#203038"/><circle cx="214" cy="228" r="6" fill="#9aa8ad"/></g>
+  <!-- lift with buggy -->
+  <g><rect x="312" y="128" width="8" height="108" rx="2" fill="#9aa8ad"/><rect x="452" y="128" width="8" height="108" rx="2" fill="#9aa8ad"/><rect x="306" y="230" width="160" height="6" rx="2" fill="#7c898e"/></g>
+  <g class="lift">
+   <rect x="316" y="214" width="140" height="7" rx="2" fill="#c3ccd1"/><rect x="330" y="221" width="10" height="5" fill="#9aa8ad"/><rect x="432" y="221" width="10" height="5" fill="#9aa8ad"/>
+   <path d="M336 152h96" stroke="#0f5e4a" stroke-width="7" stroke-linecap="round"/>
+   <path d="M342 154v34M426 154v34" stroke="#c3ccd1" stroke-width="3.5"/>
+   <path d="M418 156l10 32" stroke="#bfe0ea" stroke-width="3" opacity=".9"/>
+   <path d="M330 194a8 8 0 0 1 8-8h96a8 8 0 0 1 8 8v8H330z" fill="#f4f7f6"/>
+   <rect x="330" y="200" width="112" height="7" rx="3" fill="#0f5e4a"/>
+   <rect x="350" y="174" width="24" height="14" rx="4" fill="#3b5a62"/><rect x="380" y="174" width="24" height="14" rx="4" fill="#3b5a62"/>
+   <circle cx="350" cy="210" r="10" fill="#203038"/><circle cx="350" cy="210" r="4" fill="#9aa8ad"/>
+   <g class="wheel"><circle cx="424" cy="210" r="10" fill="#203038"/><path d="M424 204v12M418 210h12" stroke="#9aa8ad" stroke-width="2.4"/></g>
+   <g class="spark"><path d="M412 198l-6-5M414 194l-2-7M418 196l3-6" stroke="#f6d27a" stroke-width="2" stroke-linecap="round"/></g>
   </g>
-  <!-- desk -->
-  <rect x="0" y="262" width="480" height="40" fill="#c98f5c"/><rect x="0" y="262" width="480" height="10" fill="#dcaa74"/>
-  <!-- tablet with work order -->
-  <g><rect x="250" y="190" width="104" height="72" rx="8" fill="#203038"/><rect x="256" y="196" width="92" height="56" rx="4" fill="#eef5f2"/>
-   <rect x="262" y="202" width="40" height="5" rx="2.5" fill="#1f7a5f"/>
-   <rect class="scr" x="262" y="214" width="78" height="4" rx="2" fill="#9cc9b8"/><rect class="scr d1" x="262" y="224" width="64" height="4" rx="2" fill="#9cc9b8"/><rect class="scr d2" x="262" y="234" width="72" height="4" rx="2" fill="#9cc9b8"/>
-   <path d="M240 262h124l-8-6H248z" fill="#9aa8ad"/></g>
-  <!-- arm with wrench -->
-  <g class="arm"><path d="M204 246c18-6 36-6 52-2" stroke="#0f4436" stroke-width="15" stroke-linecap="round" fill="none"/>
-   <g transform="translate(262 244) rotate(-62)"><rect x="-2.6" y="-2" width="5.2" height="24" rx="2.6" fill="#c3ccd1"/><path d="M-7 24a7 7 0 1 0 14 0h-3.5v3.5h-7V24z" fill="#c3ccd1"/></g>
-   <circle cx="258" cy="244" r="7.5" fill="#e7b48c"/></g>
-  <!-- plant -->
-  <g transform="translate(64 214)"><path class="leaf" d="M18 30C4 18 2 6 6 0c8 6 14 18 12 30z" fill="#4fae7f"/><path class="leaf l2" d="M20 30c4-14 14-24 24-26-2 12-10 22-24 26z" fill="#3c9a6c"/><path d="M6 30h30l-4 20H10z" fill="#e2683c"/></g>
-  <!-- toolbox -->
-  <g transform="translate(110 236)"><rect x="0" y="8" width="54" height="26" rx="4" fill="#e8673a"/><path d="M16 8V2h22v6" fill="none" stroke="#b9472a" stroke-width="3"/><rect x="0" y="16" width="54" height="3" fill="#b9472a"/></g>
-  <!-- mug + steam -->
-  <g transform="translate(392 236)"><rect x="0" y="6" width="22" height="22" rx="4" fill="#f4f6f7"/><path d="M22 11h4a5 5 0 0 1 0 10h-4" fill="none" stroke="#f4f6f7" stroke-width="3"/><rect x="0" y="6" width="22" height="5" fill="#6b3d22"/>
-   <path class="steam" d="M7 2q-3-5 0-9t0-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path class="steam s2" d="M15 2q-3-5 0-9t0-9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+  <!-- mechanic -->
+  <g transform="translate(262 150)">
+   <rect x="12" y="66" width="10" height="22" rx="3" fill="#0b382c"/><rect x="26" y="66" width="10" height="22" rx="3" fill="#0b382c"/>
+   <path d="M8 40a16 16 0 0 1 32 0v30H8z" fill="#0f4436"/><rect x="18" y="46" width="12" height="10" rx="2" fill="#145a47"/><circle cx="24" cy="51" r="2.5" fill="#f2b84b"/>
+   <g class="head"><circle cx="24" cy="18" r="12" fill="#e7b48c"/><path d="M12 15a12 12 0 0 1 24 0z" fill="#145a47"/><rect x="10" y="13" width="28" height="4" rx="2" fill="#0f4436"/><path d="M36 14h7a2 2 0 0 1 0 4h-7z" fill="#0f4436"/>
+    <g class="blink"><circle cx="21" cy="21" r="1.4" fill="#2b2b2b"/><circle cx="30" cy="21" r="1.4" fill="#2b2b2b"/></g><path d="M22 26q4 3 8 0" fill="none" stroke="#9b5a3c" stroke-width="1.4" stroke-linecap="round"/></g>
+   <g class="arm2"><path d="M34 44l22 10" stroke="#0f4436" stroke-width="8" stroke-linecap="round"/><circle cx="58" cy="55" r="4.5" fill="#e7b48c"/>
+    <g transform="translate(60 54) rotate(-35)"><rect x="-1.8" y="-1" width="3.6" height="16" rx="1.8" fill="#c3ccd1"/><path d="M-4.5 15a4.5 4.5 0 1 0 9 0h-2.2v2.2h-4.6V15z" fill="#c3ccd1"/></g></g>
+  </g>
 </svg>
-      <div class="txt"><h3 data-t="hero">Fleet maintenance and workshop work, tidy in one place</h3>
+      <div class="txt"><h3 data-t="hero">EV bus and buggy workshop, tidy in one place</h3>
         <p data-t="heroSub">Maintenance, repairs, spare parts, tools check and defect reports for Nuanu Transport Department.</p>
         <div class="tags"><span><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.7-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.6 1.6 0 0 0 3.6 14H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.6 1.6 0 0 0 10 3.6V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5.3z"/></svg><b data-t="t1">Maintenance</b></span><span><svg viewBox="0 0 24 24"><path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/><path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5"/></svg><b data-t="t2">Spare parts</b></span><span><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3.5 17.3a1.8 1.8 0 0 0 2.5 2.5l5.8-5.8a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.3-.4-.4-2.3z"/></svg><b data-t="t3">Tools</b></span><span><svg viewBox="0 0 24 24"><path d="M14 2.5H6.5A1.5 1.5 0 0 0 5 4v16a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20V7.5z"/><path d="M14 2.5v5h5"/></svg><b data-t="t4">Reports</b></span></div>
       </div>
@@ -534,11 +579,11 @@ function logout(){
   ADMIN_PIN = ''; location.href = location.pathname;
 }
 const LGT = {
-  en: {hero:'Fleet maintenance and workshop work, tidy in one place', heroSub:'Maintenance, repairs, spare parts, tools check and defect reports for Nuanu Transport Department.',
+  en: {hero:'EV bus and buggy workshop, tidy in one place', heroSub:'Maintenance, charging checks, repairs, spare parts and tools for the Nuanu EV buses and buggies.',
     t1:'Maintenance', t2:'Spare parts', t3:'Tools', t4:'Reports', title:'Log in to the Mechanic app', role:'Role', mech:'Mechanic',
     forgot:'Forgot the PIN? Ask the Head of Transport to reset it.', wpin:'Workshop PIN', apin:'Admin PIN', go:'Log in',
     dt:'log in with your role and PIN', g:['Good morning','Good afternoon','Good evening','Good night'], empty:'Enter your PIN', wrong:'Wrong PIN, please try again', loc:'en-GB'},
-  id: {hero:'Perawatan armada dan pekerjaan bengkel, rapi di satu tempat', heroSub:'Maintenance, perbaikan, spare part, cek tools dan laporan kerusakan untuk Transport Department Nuanu.',
+  id: {hero:'Bengkel bus EV dan buggy, rapi di satu tempat', heroSub:'Maintenance, cek charging, perbaikan, spare part dan tools untuk bus EV dan buggy Nuanu.',
     t1:'Maintenance', t2:'Spare part', t3:'Tools', t4:'Laporan', title:'Masuk ke aplikasi Mekanik', role:'Peran', mech:'Mekanik',
     forgot:'Lupa PIN? Minta Head of Transport untuk mengatur ulang PIN.', wpin:'PIN Workshop', apin:'PIN Admin', go:'Masuk',
     dt:'masuk dengan peran dan PIN Anda', g:['Selamat pagi','Selamat siang','Selamat sore','Selamat malam'], empty:'Masukkan PIN Anda', wrong:'PIN salah, coba lagi', loc:'id-ID'}
@@ -555,8 +600,8 @@ function showLogin(bootP, onDone){
     const hr = now.getHours();
     $('#lg_greet').textContent = T.g[hr < 11 ? 0 : hr < 15 ? 1 : hr < 19 ? 2 : 3];
     $('#lg_dt').textContent = now.toLocaleDateString(T.loc, {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ' · ' + T.dt;
-    $('#lgMon').textContent = now.toLocaleDateString(T.loc, {month:'short'}).replace('.', '').toUpperCase();
-    $('#lgDay').textContent = now.getDate();
+    if ($('#lgMon')) $('#lgMon').textContent = now.toLocaleDateString(T.loc, {month:'short'}).replace('.', '').toUpperCase();
+    if ($('#lgDay')) $('#lgDay').textContent = now.getDate();
     $('#lg_lab').textContent = role === 'admin' ? T.apin : T.wpin;
     if (!go.disabled) go.textContent = T.go;
   };
