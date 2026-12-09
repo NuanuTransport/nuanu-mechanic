@@ -2157,6 +2157,7 @@ VIEWS.repairs = async function(){
       '<span class="pill ' + (RR_PILL[x.status] || 'p-mute') + '" style="flex:0 0 auto">' + h(x.status) + '</span></div>' +
       '<div class="small muted">' + h(veh) + '</div>' +
       '<div class="kv" style="margin-top:8px"><div>From</div><div>' + h([x.requester, x.rdept].filter(Boolean).join(' · ') || '-') + '</div>' +
+      (x.bookedBy ? '<div>Booked by</div><div>' + h(x.bookedBy) + '</div>' : '') +
       '<div>Sent</div><div>' + h(x.created) + '</div>' +
       (x.date && open(x) ? '<div>Scheduled</div><div><b>' + h(rrDayLabel(x.date) + (x.time ? ', ' + x.time : '')) + '</b></div>' : '') +
       (x.confirmedBy ? '<div>Confirmed by</div><div>' + h(x.confirmedBy) + '</div>' : '') +
