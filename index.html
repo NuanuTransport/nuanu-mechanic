@@ -4,7 +4,14 @@
 <title>Nuanu Mechanic</title>
 <meta name="theme-color" content="#0f5e4a">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mechanic">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="config.js"></script>
@@ -399,6 +406,29 @@
   #pv .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)} #pv .dots i.on{background:#fff}
   .jc .ph img{cursor:zoom-in}
   #pv .hint{color:rgba(255,255,255,.55);font-size:11.5px;text-align:center;padding-bottom:4px}
+
+  /* ===== Install app ===== */
+  header{padding-top:calc(10px + env(safe-area-inset-top))}
+  .inst{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #cfe5dc;border-radius:14px;padding:12px 12px 12px 14px;margin-bottom:6px;box-shadow:var(--sh);animation:instIn .5s cubic-bezier(.2,.8,.2,1)}
+  @keyframes instIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .inst img{width:44px;height:44px;border-radius:11px;flex:0 0 44px}
+  .inst .tx{flex:1;min-width:0} .inst .tx b{display:block;font-size:14px} .inst .tx span{font-size:12px;color:var(--muted)}
+  .inst .btn{width:auto;padding:9px 14px;font-size:13.5px;flex:0 0 auto}
+  .inst .x{border:0;background:none;color:#94a3b8;font-size:20px;line-height:1;padding:4px;cursor:pointer}
+  #ios{position:fixed;inset:0;z-index:55;background:rgba(10,20,16,.55);display:flex;align-items:flex-end;justify-content:center}
+  #ios .sh{background:#fff;width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));animation:instIn .3s ease-out}
+  #ios h3{font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0;margin:0 0 4px}
+  #ios ol{margin:12px 0 16px 0;padding:0;list-style:none;counter-reset:s}
+  #ios li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  #ios li:before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--brand-2);color:var(--brand);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 24px}
+  #ios li svg{width:20px;height:20px;stroke:#0a84ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+
+  @media (min-width:900px){
+    main{max-width:980px}
+    .tiles{grid-template-columns:repeat(4,1fr)}
+    .tile.wide{grid-column:span 2}
+    #ios{align-items:center} #ios .sh{border-radius:20px}
+  }
 </style>
 </head>
 <body>
@@ -990,6 +1020,7 @@ VIEWS.home = function(){
     (recent.length ? '<div class="chips">' + recent.map(r => '<span class="chip" data-v="' + h(r) + '">' + h(r) + '</span>').join('') + '</div>' : '') +
     '<div class="who"><span class="rb"><i></i>Logged in as ' + (isAdmin() ? 'Admin' : 'Mechanic') + '</span><button type="button" onclick="logout()">Log out</button></div>' +
     '</div>' +
+    installCard() +
     '<div class="sect">Vehicles</div><div class="tiles">' +
       tile('cal', 'Maintenance calendar', 'Upcoming and overdue services', "go('calendar')", {wide: true}) +
       tile('car', 'Add vehicle / area', 'Register a new unit', "go('addVehicle')") +
@@ -1451,6 +1482,57 @@ document.addEventListener('click', e => {
   openPhotos(ids, Math.max(0, links.indexOf(a)));
 });
 
+// ---------- install the app on the phone (home screen icon)
+let installEvt = null;
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (current && current.view === 'home' && !$('#inst')) VIEWS.home(); });
+window.addEventListener('appinstalled', () => { installEvt = null; store.set('installHide', 1); const c = $('#inst'); if (c) c.remove(); toast('App installed. Open it from your home screen.'); });
+const isMobile = () => /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || isIOS();
+const isMacSafari = () => /Macintosh/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent) && !isIOS();
+function installCard(){
+  if (isStandalone() || store.get('installHide')) return '';
+  if (!installEvt && isMobile() && !isIOS()) return '';      // Android without the prompt: nothing to offer yet
+  const pc = !isMobile();
+  return '<div class="inst" id="inst"><img src="icon-192.png" alt=""><div class="tx"><b>' + (pc ? 'Install on this computer' : 'Install the app') + '</b><span>' +
+    (pc ? 'Opens Mechanic in its own window, from the desktop or taskbar' : 'Open Mechanic from your home screen, full screen') + '</span></div>' +
+    '<button class="btn" type="button" onclick="installApp()">Install</button><button class="x" type="button" aria-label="Hide" onclick="store.set(\'installHide\',1);this.parentNode.remove()">&times;</button></div>';
+}
+function installSteps(title, note, steps){
+  const d = document.createElement('div'); d.id = 'ios';
+  d.innerHTML = '<div class="sh"><h3>' + title + '</h3><div class="small muted">' + note + '</div><ol>' + steps.map(x => '<li><span>' + x + '</span></li>').join('') + '</ol>' +
+    '<button class="btn" type="button" id="ios_ok">OK</button></div>';
+  document.body.appendChild(d);
+  d.onclick = e => { if (e.target === d || e.target.id === 'ios_ok') d.remove(); };
+}
+async function installApp(){
+  if (installEvt) {
+    installEvt.prompt();
+    const r = await installEvt.userChoice.catch(() => ({}));
+    installEvt = null;
+    if (r && r.outcome === 'accepted') { const c = $('#inst'); if (c) c.remove(); }
+    return;
+  }
+  const share = '<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+  const plus = '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+  const mon = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 7v6M9.5 10.5L12 13l2.5-2.5"/></svg>';
+  if (isIOS()) return installSteps('Install on iPhone', 'Use Safari for this.', [
+    'Tap the Share button ' + share + ' at the bottom of Safari',
+    'Scroll down and tap <b>Add to Home Screen</b> ' + plus,
+    'Tap <b>Add</b>. The Mechanic icon appears on your home screen']);
+  if (isMacSafari()) return installSteps('Install on Mac', 'Safari 17 or newer (macOS Sonoma).', [
+    'In the menu bar click <b>File</b>',
+    'Click <b>Add to Dock</b>, then <b>Add</b>',
+    'Mechanic is now in the Dock and in Launchpad, in its own window']);
+  if (/Firefox/.test(navigator.userAgent)) return installSteps('Install on this computer', 'Firefox cannot install web apps.', [
+    'Open this page in <b>Google Chrome</b> or <b>Microsoft Edge</b>',
+    'Log in, then click <b>Install</b> on this card again']);
+  return installSteps('Install on this computer', 'Google Chrome or Microsoft Edge.', [
+    'Click the install icon ' + mon + ' at the right end of the address bar',
+    'Or open the browser menu (&#8942; or &middot;&middot;&middot;) and choose <b>Install Nuanu Mechanic</b> (Chrome: Cast, save and share &gt; Install page; Edge: Apps &gt; Install this site as an app)',
+    'Click <b>Install</b>. Mechanic opens in its own window and gets a desktop / Start menu icon']);
+}
 // ---------- history record detail
 VIEWS.record = function(arg){
   const x = arg.item, a = arg.asset;
