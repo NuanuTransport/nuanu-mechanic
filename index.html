@@ -421,6 +421,7 @@
   #ios ol{margin:12px 0 16px 0;padding:0;list-style:none;counter-reset:s}
   #ios li{counter-increment:s;display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
   #ios li:before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--brand-2);color:var(--brand);font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex:0 0 24px}
+  #ios li svg circle{fill:#0a84ff;stroke:none}
   #ios li svg{width:20px;height:20px;stroke:#0a84ff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 
   @media (min-width:900px){
@@ -1493,7 +1494,6 @@ const isMobile = () => /android|iphone|ipad|ipod|mobile/i.test(navigator.userAge
 const isMacSafari = () => /Macintosh/.test(navigator.userAgent) && /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|Firefox/.test(navigator.userAgent) && !isIOS();
 function installCard(){
   if (isStandalone() || store.get('installHide')) return '';
-  if (!installEvt && isMobile() && !isIOS()) return '';      // Android without the prompt: nothing to offer yet
   const pc = !isMobile();
   return '<div class="inst" id="inst"><img src="' + (document.querySelector('link[rel=icon]') || {}).href + '" alt=""><div class="tx"><b>' + (pc ? 'Install on this computer' : 'Install the app') + '</b><span>' +
     (pc ? 'Opens Mechanic in its own window, from the desktop or taskbar' : 'Open Mechanic from your home screen, full screen') + '</span></div>' +
@@ -1521,6 +1521,17 @@ async function installApp(){
     'Tap the Share button ' + share + ' at the bottom of Safari',
     'Scroll down and tap <b>Add to Home Screen</b> ' + plus,
     'Tap <b>Add</b>. The Mechanic icon appears on your home screen']);
+  if (/android/i.test(navigator.userAgent)) {
+    const dots = '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
+    if (/SamsungBrowser/i.test(navigator.userAgent)) return installSteps('Install on Android', 'Samsung Internet.', [
+      'Tap the menu <b>&#9776;</b> at the bottom right',
+      'Tap <b>Add page to</b> &gt; <b>Home screen</b>',
+      'Tap <b>Add</b>. The Mechanic icon appears on your home screen']);
+    return installSteps('Install on Android', 'Use Google Chrome. If this page is open inside Telegram or WhatsApp, tap &#8942; &gt; <b>Open in Chrome</b> first.', [
+      'Tap the menu ' + dots + ' at the top right of Chrome',
+      'Tap <b>Add to Home screen</b> (or <b>Install app</b>)',
+      'Tap <b>Install</b> / <b>Add</b>. The Mechanic icon appears on your home screen']);
+  }
   if (isMacSafari()) return installSteps('Install on Mac', 'Safari 17 or newer (macOS Sonoma).', [
     'In the menu bar click <b>File</b>',
     'Click <b>Add to Dock</b>, then <b>Add</b>',
