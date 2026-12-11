@@ -388,7 +388,6 @@
   .who .rb i{width:7px;height:7px;border-radius:50%;background:#7ff0c4;box-shadow:0 0 0 3px rgba(127,240,196,.25)}
   .who button{border:0;background:none;color:#fff;opacity:.85;font:500 12.5px 'Poppins',sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
 
-
   /* ===== Photo viewer ===== */
   #pv{position:fixed;inset:0;z-index:60;background:#060c0a;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;touch-action:pan-y}
   #pv.show{opacity:1}
@@ -641,7 +640,7 @@ let pushed = 0;
 function urlFor(c){
   if (c.view === 'asset') return '?v=' + encodeURIComponent(c.arg);
   if (c.view === 'part') return '?p=' + encodeURIComponent(c.arg);
-  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool','today','planJobs','board'].indexOf(c.view) > -1) return '?page=' + c.view;
+  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool','repairs','board'].indexOf(c.view) > -1) return '?page=' + c.view;
   if (c.view === 'restock') return '?page=restock' + (c.arg === 'count' ? '&mode=count' : '');
   if (c.view === 'home') return location.pathname;
   return null;
@@ -1040,9 +1039,7 @@ const IC = {
   log:'<path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3.5-3.5"/>',
   car:'<path d="M5 16.5V11l2-5h10l2 5v5.5"/><path d="M3.5 11h17v5.5h-17z"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/>',
   qr:'<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5V20.5M18 14h2.5"/>',
-  today:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/><path d="M8.5 14.5l2.2 2.2 4.8-4.7"/>',
   board:'<rect x="3" y="4" width="7" height="7" rx="1.5"/><rect x="14" y="4" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  plan:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3M12 12.5v5M9.5 15h5"/>',
   scan:'<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M4 12h16"/>'
 };
 function tile(icon, title, desc, on, opt){
@@ -1066,9 +1063,11 @@ VIEWS.home = function(){
     '</div>' +
     installCard() +
     '<div class="sect">Workshop today</div><div class="tiles">' +
-      tile('today', 'Today\'s jobs', '<span id="tj_sub">Repair jobs for today</span>', "go('today')") +
-      tile('board', 'Vehicle status', '<span id="vb_sub">Ready, in workshop, waiting</span>', "go('board')") +
-      (isAdmin() ? tile('plan', 'Plan repair jobs', 'Add and confirm jobs for the mechanics', "go('planJobs')", {wide: true, admin: true}) : '') +
+      (isAdmin()
+        ? tile('tool', 'Repair requests' + (BOOT.repairNew ? ' <span class="pill p-warn" style="margin-left:6px">' + BOOT.repairNew + ' new</span>' : ''),
+            BOOT.repairNew ? BOOT.repairNew + ' waiting for a date and time' : 'From the Work Order bot', "go('repairs')")
+        : tile('tool', 'Today\'s repairs', BOOT.repairToday ? BOOT.repairToday + ' confirmed or in progress' : 'Nothing confirmed for today', "go('repairs')")) +
+      tile('board', 'Vehicle status', '<span id="vb_sub">Ready, booked, in workshop</span>', "go('board')") +
     '</div>' +
     '<div class="sect">Vehicles</div><div class="tiles">' +
       tile('cal', 'Maintenance calendar', 'Upcoming and overdue services', "go('calendar')", {wide: true}) +
@@ -1106,7 +1105,7 @@ VIEWS.home = function(){
     if (!text) return toast('No QR found in the photo');
     if (/[?&]p=/.test(text)) go('part', qrParam(text, 'p')); else go('asset', qrParam(text, 'v'));
   };
-  homeJobCounts();
+  homeBoardCount();
 };
 
 VIEWS.asset = async function(id){
@@ -1131,10 +1130,8 @@ VIEWS.asset = async function(id){
     (a.cls === 'Vehicle' ? '<button class="btn alt" id="bMaint">Scheduled maintenance</button>' : '') +
     '</div><div class="card"><h3>History <span class="muted small">(' + d.total + ')</span></h3><div id="hist"></div>' +
     '<button class="btn ghost hide" id="more">Load more</button></div>';
-  if (d.job) html = '<div class="jobbar" id="jobbar"><div class="hd">Repair job</div>' + jobCard(d.job, {showDate: d.job.date !== BOOT.config.today}) + '</div>' + html;
   app().innerHTML = html;
   bindItemPhoto(app(), () => VIEWS.asset(id));
-  if (d.job) bindJobCards($('#jobbar'), [d.job], () => VIEWS.asset(id));
   if (d.cost) costCard(d.cost);
   $('#bAct').onclick = () => go('activity', {asset: a});
   if ($('#bMaint')) $('#bMaint').onclick = () => go('maintenance', {asset: a, maint: m});
@@ -1193,7 +1190,7 @@ function histItem(x, i){
 }
 
 VIEWS.activity = function(arg){
-  const a = arg.asset, jb = arg.job || null;
+  const a = arg.asset;
   setTitle((a.cls === 'Area' ? 'Area activity ' : 'Activity ') + a.id);
   app().onclick = null;
   const today = BOOT.config.today;
@@ -1212,17 +1209,16 @@ VIEWS.activity = function(arg){
     '<label>Photos (evidence)' + (BOOT.config.requirePhotoActivity ? ' <span class="req">*</span>' : '') + '</label><div id="f_photos"></div>' +
     pinField() +
     '</div><button class="btn" id="save">Save and send to Telegram</button>';
-  const mech = mechPicker($('#f_mech'), jb && jb.mechanics ? jb.mechanics.split(/\s*,\s*/) : undefined), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
-  const fees = a.fee ? feePicker($('#f_fees')) : null;
-  if (jb) {
-    $('#f_req').value = jb.requestedBy || '';
-    $('#f_wo').value = jb.id;
-    $('#f_job').value = jb.problem;
-    app().insertAdjacentHTML('afterbegin', '<div class="jobbar" style="padding:10px 14px"><div class="hd" style="padding:0">Closing repair job ' + h(jb.id) + '</div><div class="small muted">' + h(jb.problem) + '</div></div>');
+  if (arg.prefill) {   // opened from a repair request
+    const p = arg.prefill;
+    if (p.requestedBy) $('#f_req').value = p.requestedBy;
+    if (p.woNumber) $('#f_wo').value = p.woNumber;
+    if (p.job) $('#f_job').value = p.job;
   }
+  const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
+  const fees = a.fee ? feePicker($('#f_fees')) : null;
   $('#save').onclick = async () => {
     const f = {
-      jobId: jb ? jb.id : '',
       assetId: a.id, date: $('#f_date').value, requestedBy: $('#f_req').value, woNumber: $('#f_wo').value,
       job: $('#f_job').value, mechanics: mech.get(), parts: parts.get(), fees: fees ? fees.get() : [], notes: $('#f_notes').value,
       photos: photos.get(), pin: readPin()
@@ -1237,7 +1233,7 @@ VIEWS.activity = function(arg){
 };
 
 VIEWS.maintenance = function(arg){
-  const a = arg.asset, m = arg.maint || {}, jb = arg.job || null;
+  const a = arg.asset, m = arg.maint || {};
   setTitle('Maintenance ' + a.id);
   app().onclick = null;
   const C = BOOT.config, today = C.today;
@@ -1271,12 +1267,8 @@ VIEWS.maintenance = function(arg){
   app().querySelectorAll('.group').forEach(g => g.addEventListener('click', e => { if (e.target.dataset.act) e.target.classList.toggle('on'); }));
   $('#allChecked').onclick = () => app().querySelectorAll('.group [data-act="Checked"]').forEach(c => c.classList.add('on'));
 
-  const mech = mechPicker($('#f_mech'), jb && jb.mechanics ? jb.mechanics.split(/\s*,\s*/) : undefined), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
+  const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
   const fees = a.fee ? feePicker($('#f_fees')) : null;
-  if (jb) {
-    if ($('#f_pnote')) $('#f_pnote').value = 'Repair job ' + jb.id + ': ' + jb.problem;
-    app().insertAdjacentHTML('afterbegin', '<div class="jobbar" style="padding:10px 14px"><div class="hd" style="padding:0">Closing repair job ' + h(jb.id) + '</div><div class="small muted">' + h(jb.problem) + '</div></div>');
-  }
   $('#save').onclick = async () => {
     const groups = {}; let missing = '';
     app().querySelectorAll('.group').forEach(g => {
@@ -1286,7 +1278,6 @@ VIEWS.maintenance = function(arg){
     });
     if (missing) return toast('Fill in ' + missing);
     const f = {
-      jobId: jb ? jb.id : '',
       assetId: a.id, date: $('#f_date').value, type: $('#f_type').value, washing: wash,
       mechanics: mech.get(), groups, parts: parts.get(), fees: fees ? fees.get() : [], partsNote: $('#f_pnote').value,
       nextDate: $('#f_next').value, nextType: $('#f_ntype').value, photos: photos.get(), pin: readPin()
@@ -1607,130 +1598,12 @@ async function installApp(){
     'Or open the browser menu (&#8942; or &middot;&middot;&middot;) and choose <b>Install Nuanu Mechanic</b> (Chrome: Cast, save and share &gt; Install page; Edge: Apps &gt; Install this site as an app)',
     'Click <b>Install</b>. Mechanic opens in its own window and gets a desktop / Start menu icon']);
 }
-// ---------- repair jobs (today's list for mechanics, plan for admin) + vehicle status board
-const JOB_STEP = {'Confirmed': 'Waiting to arrive', 'Arrived': 'In workshop', 'In progress': 'In progress', 'Waiting for parts': 'Waiting for parts', 'Done': 'Done', 'Cancelled': 'Cancelled'};
 function jsPill(st){ return '<span class="js js-' + h(String(st).replace(/ /g, '-')) + '">' + h(st) + '</span>'; }
-function jobNiceDay(iso){ return iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}) : ''; }
-function jobCard(j, opt){
-  opt = opt || {};
-  const act = {
-    'Confirmed': '<div class="acts one"><button class="btn" data-ja="arrive">Vehicle arrived</button></div>',
-    'Arrived': '<div class="acts one"><button class="btn" data-ja="start">Start work</button></div>',
-    'In progress': '<div class="acts"><button class="btn" data-ja="done">Done</button><button class="btn alt" data-ja="parts">Waiting for parts</button></div>',
-    'Waiting for parts': '<div class="acts one"><button class="btn" data-ja="resume">Parts arrived - continue</button></div>'
-  }[j.status] || '';
-  return '<div class="jc2 st-' + h(j.status.replace(/ /g, '-')) + '" data-job="' + h(j.id) + '">' +
-    '<div class="tm"><b>' + h(j.time || '--:--') + '</b><small>' + (opt.showDate ? h(jobNiceDay(j.date)) : (j.time ? '' : 'any time')) + '</small></div>' +
-    '<div class="bd"><div class="t1"><div><a class="vid" href="?v=' + encodeURIComponent(j.vehicle) + '" data-jv="' + h(j.vehicle) + '">' + h(j.vehicle) + '</a>' +
-    '<div class="meta">' + h([j.vehicleType, j.dept].filter(Boolean).join(' · ')) + '</div></div>' + jsPill(j.status) + '</div>' +
-    '<div class="prob">' + h(j.problem) + '</div>' +
-    '<div class="meta" style="margin-top:4px">' + h(j.id) + (j.requestedBy ? ' · by ' + h(j.requestedBy) : '') + (j.mechanics ? ' · ' + h(j.mechanics) : '') + '</div>' +
-    (j.status === 'Waiting for parts' && j.partsWaiting ? '<div class="meta"><b>Waiting for:</b> ' + h(j.partsWaiting) + '</div>' : '') +
-    (j.recordId ? '<div class="meta"><b>Record:</b> ' + h(j.recordId) + '</div>' : '') +
-    (opt.noActs ? '' : act) + '<div class="frm"></div></div></div>';
-}
-/** Buttons on job cards inside `root`. reload() is called after a change. */
-function bindJobCards(root, jobs, reload){
-  root.addEventListener('click', async e => {
-    const v = e.target.closest('[data-jv]');
-    if (v) { e.preventDefault(); return go('asset', v.dataset.jv); }
-    const b = e.target.closest('[data-ja]'); if (!b) return;
-    const card = b.closest('[data-job]'), j = jobs.find(x => x.id === card.dataset.job), frm = card.querySelector('.frm');
-    const send = async (btn, f) => {
-      const p = photoPin(); if (BOOT.config.needSubmitPin && !p) return toast('Workshop PIN needed');
-      btn.disabled = true; const t = btn.textContent; btn.textContent = 'Saving...';
-      try { await api('apiJobStatus', Object.assign({pin: p, id: j.id}, f)); toast(j.vehicle + ': ' + f.status); reload(); }
-      catch(err){ if (/PIN/i.test(err.message)) store.set('pin', ''); toast(err.message, 6000); btn.disabled = false; btn.textContent = t; }
-    };
-    const a = b.dataset.ja;
-    if (a === 'arrive') return send(b, {status: 'Arrived'});
-    if (a === 'resume') return send(b, {status: 'In progress'});
-    if (a === 'start') {
-      frm.innerHTML = '<label>Mechanics working on it</label><div class="jmech"></div><button class="btn" data-jgo="1" style="margin-top:10px">Start work</button>';
-      b.closest('.acts').classList.add('hide');
-      const mech = mechPicker(frm.querySelector('.jmech'), j.mechanics ? j.mechanics.split(/\s*,\s*/) : undefined);
-      frm.querySelector('[data-jgo]').onclick = ev => { ev.stopPropagation(); const m = mech.get(); if (!m.length) return toast('Choose at least one mechanic'); mech.remember(); send(ev.target, {status: 'In progress', mechanics: m}); };
-      return;
-    }
-    if (a === 'parts') {
-      frm.innerHTML = '<label>Which parts are needed?</label><input class="jparts" placeholder="e.g. Brake pad front x2"><button class="btn" data-jgo="1" style="margin-top:10px">Set Waiting for parts</button>';
-      frm.querySelector('[data-jgo]').onclick = ev => { ev.stopPropagation(); const v2 = frm.querySelector('.jparts').value.trim(); if (!v2) return toast('Write the parts'); send(ev.target, {status: 'Waiting for parts', parts: v2}); };
-      return;
-    }
-    if (a === 'done') {
-      const asset = (BOOT.assets || []).find(x => x.id === j.vehicle) || {id: j.vehicle, type: j.vehicleType, dept: j.dept, cls: 'Vehicle'};
-      frm.innerHTML = '<div class="small muted" style="margin:8px 0 6px">Fill in the job record. The job closes when it is saved.</div>' +
-        '<div class="grid2"><button class="btn" data-jdone="activity">Activity / repair</button>' + (asset.cls !== 'Area' ? '<button class="btn alt" data-jdone="maintenance">Scheduled maintenance</button>' : '') + '</div>';
-      frm.querySelectorAll('[data-jdone]').forEach(x => x.onclick = ev => { ev.stopPropagation(); go(x.dataset.jdone, {asset: asset, job: j}); });
-    }
-  });
-}
-VIEWS.today = async function(){
-  setTitle('Today\'s jobs'); app().onclick = null; loading();
-  let D; try { D = await api('apiJobsToday'); } catch(e){ return showError(e); }
-  const all = D.carried.concat(D.jobs);
-  const cnt = st => all.filter(j => j.status === st).length;
-  app().innerHTML = '<div id="jl"><div class="card" style="padding:12px 14px"><b>' + h(new Date(D.today + 'T00:00:00').toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'})) + '</b>' +
-    '<div class="meta small muted">' + D.jobs.length + ' job' + (D.jobs.length === 1 ? '' : 's') + ' today' + (D.carried.length ? ' + ' + D.carried.length + ' not finished from earlier' : '') + '</div></div>' +
-    '<div class="jsum"><span>Waiting to arrive<b>' + cnt('Confirmed') + '</b></span><span>In workshop<b>' + (cnt('Arrived') + cnt('In progress')) + '</b></span><span>Waiting parts<b>' + cnt('Waiting for parts') + '</b></span><span>Done<b>' + cnt('Done') + '</b></span></div>' +
-    (D.carried.length ? '<div class="sect" style="margin-top:4px">Not finished from earlier days</div>' + D.carried.map(j => jobCard(j, {showDate: true})).join('') + '<div class="sect">Today</div>' : '') +
-    (D.jobs.length ? D.jobs.map(j => jobCard(j)).join('') : '<div class="card muted">No repair jobs planned for today.' + (isAdmin() ? ' <a href="#" onclick="go(\'planJobs\');return false">Plan a job</a>' : '') + '</div>') + '</div>';
-  bindJobCards($('#jl'), all, () => VIEWS.today());
-};
-VIEWS.planJobs = async function(){
-  setTitle('Plan repair jobs');
-  const pin = await adminPin();
-  if (!pin) { app().innerHTML = '<div class="card">Admin PIN needed.</div>'; return; }
-  loading();
-  let D; try { D = await api('apiJobsPlan', pin); } catch(e){ return showError(e); }
-  const vehicles = (BOOT.assets || []).filter(a => a.cls === 'Vehicle');
-  const today = D.today;
-  const groups = [['Today', D.jobs.filter(j => j.date === today)], ['Coming up', D.jobs.filter(j => j.date > today)],
-    ['Earlier', D.jobs.filter(j => j.date < today).reverse()]];
-  app().innerHTML = '<div class="card"><h3>Add a repair job</h3>' +
-    '<label>Vehicle <span class="req">*</span></label><input id="pj_v" placeholder="Type the vehicle ID, e.g. LV6-002" autocomplete="off"><div class="list" id="pj_vs"></div>' +
-    '<div class="grid2"><div><label>Date <span class="req">*</span></label><input type="date" id="pj_d" value="' + today + '" min="' + today + '"></div>' +
-    '<div><label>Time</label><input type="time" id="pj_t" step="900"></div></div>' +
-    '<label>Problem / work to do <span class="req">*</span></label><textarea id="pj_p" placeholder="e.g. Front brake noise, check brake pads"></textarea>' +
-    '<label>Requested by</label><input id="pj_r" placeholder="Name (department)">' +
-    '<button class="btn" id="pj_add" style="margin-top:14px">Add confirmed job</button></div>' +
-    groups.map(g => g[1].length ? '<div class="sect">' + g[0] + '</div>' + g[1].map(j => jobCard(j, {showDate: true, noActs: true}).replace('<div class="frm"></div>',
-      (['Confirmed', 'Arrived', 'In progress', 'Waiting for parts'].indexOf(j.status) > -1 ? '<div class="acts"><button class="btn alt" data-pa="edit">Change</button><button class="btn ghost" data-pa="cancel">Cancel job</button></div>' : '') + '<div class="frm"></div>')).join('') : '').join('') +
-    (D.jobs.length ? '' : '<div class="card muted">No jobs yet.</div>');
-  const vi = $('#pj_v'), vs = $('#pj_vs');
-  vi.oninput = () => { const q = vi.value.trim().toLowerCase(); vs.innerHTML = q ? vehicles.filter(a => (a.id + ' ' + a.type + ' ' + a.dept).toLowerCase().indexOf(q) > -1).slice(0, 8)
-    .map(a => '<div class="item" data-pv="' + h(a.id) + '"><b>' + h(a.id) + '</b> <span class="muted small">' + h([a.type, a.dept].join(' · ')) + '</span></div>').join('') : ''; };
-  vs.onclick = e => { const d = e.target.closest('[data-pv]'); if (d) { vi.value = d.dataset.pv; vs.innerHTML = ''; } };
-  $('#pj_add').onclick = async () => {
-    const f = {vehicleId: vi.value.trim(), date: $('#pj_d').value, time: $('#pj_t').value, problem: $('#pj_p').value.trim(), requestedBy: $('#pj_r').value.trim()};
-    if (!f.vehicleId) return toast('Choose the vehicle'); if (!f.problem) return toast('Write the problem');
-    const b = $('#pj_add'); b.disabled = true; b.textContent = 'Saving...';
-    try { const r = await api('apiJobAdd', pin, f); toast(r.job.id + ' added for ' + r.job.vehicle); VIEWS.planJobs(); }
-    catch(e){ toast(e.message, 6000); b.disabled = false; b.textContent = 'Add confirmed job'; }
-  };
-  app().onclick = async e => {
-    const v = e.target.closest('[data-jv]'); if (v) { e.preventDefault(); return go('asset', v.dataset.jv); }
-    const b = e.target.closest('[data-pa],[data-pgo]'); if (!b) return;
-    const card = b.closest('[data-job]'), j = D.jobs.find(x => x.id === card.dataset.job), frm = card.querySelector('.frm');
-    if (b.dataset.pa === 'edit') {
-      frm.innerHTML = '<div class="grid2"><div><label>Date</label><input type="date" data-pf="d" value="' + j.date + '"></div><div><label>Time</label><input type="time" data-pf="t" step="900" value="' + h(j.time) + '"></div></div>' +
-        '<label>Problem</label><textarea data-pf="p" style="min-height:60px">' + h(j.problem) + '</textarea><button class="btn" data-pgo="save" style="margin-top:10px">Save changes</button>';
-      return;
-    }
-    if (b.dataset.pa === 'cancel') { frm.innerHTML = '<label>Reason (optional)</label><input data-pf="r"><button class="btn" data-pgo="cancel" style="margin-top:10px;background:#b42318">Cancel this job</button>'; return; }
-    const val = k => (frm.querySelector('[data-pf="' + k + '"]') || {}).value || '';
-    b.disabled = true;
-    try {
-      if (b.dataset.pgo === 'save') await api('apiJobUpdate', pin, j.id, {date: val('d'), time: val('t'), problem: val('p')});
-      if (b.dataset.pgo === 'cancel') await api('apiJobUpdate', pin, j.id, {cancel: true, reason: val('r')});
-      toast(j.id + (b.dataset.pgo === 'cancel' ? ' cancelled' : ' saved')); VIEWS.planJobs();
-    } catch(err){ toast(err.message, 6000); b.disabled = false; }
-  };
-};
+// ---------- vehicle status board (from repair requests + Vehicles sheet status)
 VIEWS.board = async function(arg){
   setTitle('Vehicle status'); loading();
   let D; try { D = await api('apiFleetBoard'); } catch(e){ return showError(e); }
-  const ORDER = ['In workshop', 'Waiting for parts', 'Booked today', 'Out of service', 'Ready'];
+  const ORDER = ['In workshop', 'Booked today', 'Out of service', 'Ready'];
   let filter = (arg && arg.filter) || '';
   const draw = () => {
     const n = st => D.vehicles.filter(v => v.state === st).length;
@@ -1740,7 +1613,7 @@ VIEWS.board = async function(arg){
       '<div class="vbgrid">' + ORDER.map(st => '<div class="' + (filter === st ? 'on' : '') + '" data-bf="' + st + '"><b>' + n(st) + '</b><span><i class="dot d-' + st.replace(/ /g, '-') + '" style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px"></i>' + st + '</span></div>').join('') + '</div>' +
       (filter ? '<div class="small" style="margin:-4px 0 10px"><a href="#" data-bf="">Show all vehicles</a></div>' : '') +
       list.map(v => '<div class="vb" data-bv="' + h(v.id) + '"><span class="dot d-' + v.state.replace(/ /g, '-') + '"></span><div class="bd"><b>' + h(v.id) + '</b> <span class="meta">' + h([v.type, v.dept].filter(Boolean).join(' · ')) + '</span>' +
-        (v.job ? '<div class="meta">' + h(v.job.problem) + (v.job.partsWaiting && v.state === 'Waiting for parts' ? ' · waiting: ' + h(v.job.partsWaiting) : '') + (v.job.time && v.state === 'Booked today' ? ' · ' + h(v.job.time) : '') + '</div>'
+        (v.job ? '<div class="meta">' + h(v.job.id) + ' · ' + h(v.job.problem.slice(0, 90)) + (v.job.time && v.state === 'Booked today' ? ' · ' + h(v.job.time) : '') + '</div>'
           : v.state === 'Out of service' ? '<div class="meta">Vehicles sheet status: ' + h(v.sheetStatus) + '</div>' : '') + '</div>' + jsPill(v.state) + '</div>').join('');
   };
   app().onclick = e => {
@@ -1749,20 +1622,12 @@ VIEWS.board = async function(arg){
   };
   draw();
 };
-/** Small counts on the home tiles (best effort). */
-function homeJobCounts(){
-  api('apiJobsToday').then(D => {
-    const el = $('#tj_sub'); if (!el) return;
-    const open = D.jobs.filter(j => j.status !== 'Done').length + D.carried.length;
-    el.textContent = D.jobs.length ? D.jobs.length + ' today · ' + open + ' open' : (D.carried.length ? D.carried.length + ' not finished' : 'No jobs today');
-  }).catch(() => {});
+function homeBoardCount(){
   api('apiFleetBoard').then(D => {
     const el = $('#vb_sub'); if (!el) return;
-    const r = D.vehicles.filter(v => v.state === 'Ready').length;
-    el.textContent = r + ' of ' + D.vehicles.length + ' ready';
+    el.textContent = D.vehicles.filter(v => v.state === 'Ready').length + ' of ' + D.vehicles.length + ' ready';
   }).catch(() => {});
 }
-
 // ---------- history record detail
 VIEWS.record = function(arg){
   const x = arg.item, a = arg.asset;
@@ -2503,6 +2368,151 @@ VIEWS.defect = async function(){
     drawItems(); showDone(); drawSign(); refresh();
   };
   fill(); loadList(); drLoadPdfLib().catch(() => {});
+};
+
+// ---------- Repair requests (sent from the Work Order bot's Repair tab)
+const RR_PILL = {'Pending':'p-warn','Confirmed':'p-info','In progress':'p-ok','Done':'p-mute','Rejected':'p-bad','Cancelled':'p-mute'};
+function rrDayLabel(iso){ if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
+function rrPinNow(){ return isAdmin() ? (ADMIN_PIN || store.get('adminPin') || '') : (store.get('pin') || ''); }
+function rrWaText(x){
+  return '*Repair job ' + x.id + '*\nVehicle: ' + [x.vehicle, x.vtype, x.vdept].filter(v => v && v !== '-').join(' · ') +
+    (x.date ? '\nSchedule: ' + rrDayLabel(x.date) + (x.time ? ', ' + x.time : '') : '') +
+    '\nRequester: ' + [x.requester, x.rdept].filter(Boolean).join(', ') +
+    '\nProblem: ' + x.problem.slice(0, 600);
+}
+// photos of open requests, loaded in the background so sharing starts right away when tapped
+const RR_FILES = {};
+async function rrPhotoFile(x){
+  if (!x.photo) return null;
+  if (RR_FILES[x.id]) return RR_FILES[x.id];
+  const p = await api('apiRepairPhoto', rrPinNow(), x.id);
+  if (!p) return null;
+  const bin = atob(p.b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return (RR_FILES[x.id] = new File([arr], p.name, {type: p.mime}));
+}
+/** Phone: share sheet with the photo and text (pick WhatsApp). Computer: WhatsApp with the text, photo downloaded to attach. */
+async function rrShareWa(x, btn){
+  const text = rrWaText(x);
+  let file = RR_FILES[x.id] || null;
+  if (x.photo && !file) {
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'Getting photo...';
+    try { file = await rrPhotoFile(x); } catch(e){ toast('Could not get the photo: ' + e.message, 5000); }
+    btn.disabled = false; btn.textContent = old;
+  }
+  const canFiles = file && navigator.canShare && navigator.canShare({files: [file]});
+  if (navigator.share && (!file || canFiles)) {
+    try { await navigator.share(file ? {files: [file], text} : {text}); }
+    catch(e){
+      if (e.name === 'NotAllowedError') toast('Photo is ready. Tap Send to WhatsApp again.');
+      else if (e.name !== 'AbortError') toast(e.message, 5000);
+    }
+    return;
+  }
+  try { await navigator.clipboard.writeText(text); } catch(e){}
+  if (file) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  toast(file ? 'Photo downloaded. Attach it in WhatsApp; the text is already filled in.' : 'Opening WhatsApp', 6000);
+}
+VIEWS.repairs = async function(){
+  setTitle(isAdmin() ? 'Repair requests' : 'Today\'s repairs'); app().onclick = null; loading();
+  let D;
+  try { D = await api('apiRepairList', rrPinNow()); } catch(e){ return showError(e); }
+  const admin = D.role === 'admin';
+  let filter = store.get('rrFilter') || 'open';
+  const open = x => ['Pending','Confirmed','In progress'].indexOf(x.status) > -1;
+  const slotSel = (id, sel) => '<select data-rt="' + h(id) + '"><option value="">Time</option>' + D.slots.map(s => '<option' + (s === sel ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>';
+  const dateBox = x => '<div class="grid2 dt" style="margin-top:10px"><input type="date" data-rd="' + h(x.id) + '" min="' + h(D.today) + '" value="' + h(x.date || '') + '">' + slotSel(x.id, x.time) + '</div>';
+  const card = x => {
+    const veh = [x.vtype, x.vdept].filter(v => v && v !== '-').join(' | ');
+    let acts = '';
+    if (x.status === 'Pending') {
+      acts = admin ? dateBox(x) + '<div class="grid2" style="margin-top:8px"><button class="btn" data-a="confirm" data-id="' + h(x.id) + '">Confirm</button>' +
+                     '<button class="btn ghost" style="color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button></div>'
+                   : '<div class="small muted" style="margin-top:8px">Waiting for admin to set the date and time.</div>';
+    } else if (x.status === 'Confirmed') {
+      acts = '<div class="grid2" style="margin-top:10px"><button class="btn" data-a="start" data-id="' + h(x.id) + '">Start work</button>' +
+             (admin ? '<button class="btn alt" data-a="move" data-id="' + h(x.id) + '">Change time</button>' : '<button class="btn alt" data-a="done" data-id="' + h(x.id) + '">Done</button>') + '</div>' +
+             (admin ? '<div class="hide" data-mv="' + h(x.id) + '">' + dateBox(x) + '<button class="btn" style="margin-top:8px" data-a="confirm" data-id="' + h(x.id) + '">Save new time</button></div>' : '');
+    } else if (x.status === 'In progress') {
+      acts = '<button class="btn" style="margin-top:10px" data-a="done" data-id="' + h(x.id) + '">Done</button>';
+    }
+    if (open(x)) acts += '<div class="grid2" style="margin-top:8px"><button class="btn ghost sm" style="width:100%" data-a="wa" data-id="' + h(x.id) + '">Send to WhatsApp' + (x.photo ? ' with photo' : '') + '</button>' +
+      '<button class="btn ghost sm" style="width:100%" data-a="copy" data-id="' + h(x.id) + '">Copy text</button></div>' +
+      (admin && x.status === 'Confirmed' ? '<button class="btn ghost sm" style="width:100%;margin-top:8px;color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button>' : '');
+    if (x.status === 'In progress' || x.status === 'Done') acts += '<button class="btn alt" style="margin-top:8px" data-a="log" data-id="' + h(x.id) + '">Log activity / repair</button>';
+    return '<div class="card"><div class="row" style="align-items:baseline"><b style="flex:3">' + h(x.id) + ' · ' + h(x.vehicle) + '</b>' +
+      '<span class="pill ' + (RR_PILL[x.status] || 'p-mute') + '" style="flex:0 0 auto">' + h(x.status) + '</span></div>' +
+      '<div class="small muted">' + h(veh) + '</div>' +
+      '<div class="kv" style="margin-top:8px"><div>From</div><div>' + h([x.requester, x.rdept].filter(Boolean).join(' · ') || '-') + '</div>' +
+      (x.bookedBy ? '<div>Booked by</div><div>' + h(x.bookedBy) + '</div>' : '') +
+      '<div>Sent</div><div>' + h(x.created) + '</div>' +
+      (x.date && open(x) ? '<div>Scheduled</div><div><b>' + h(rrDayLabel(x.date) + (x.time ? ', ' + x.time : '')) + '</b></div>' : '') +
+      (x.confirmedBy ? '<div>Confirmed by</div><div>' + h(x.confirmedBy) + '</div>' : '') +
+      (x.status === 'Done' ? '<div>Done</div><div>' + h(x.done) + '</div>' : '') +
+      (x.status === 'Rejected' && x.reason ? '<div>Reason</div><div>' + h(x.reason) + '</div>' : '') + '</div>' +
+      '<div class="pre" style="margin-top:8px">' + h(x.problem) + '</div>' +
+      (x.photo ? '<div class="thumbs"><a href="https://drive.google.com/file/d/' + h(x.photo) + '/view" target="_blank"><img loading="lazy" src="' + itemImg(x.photo, 300) + '" onerror="this.style.display=\'none\'"></a></div>' : '') +
+      acts + '</div>';
+  };
+  const draw = () => {
+    const n = k => D.items.filter(x => k === 'open' ? open(x) : k === 'closed' ? !open(x) : true).length;
+    const rows = D.items.filter(x => filter === 'open' ? open(x) : filter === 'closed' ? !open(x) : true);
+    app().innerHTML = '<div class="card"><div class="chips">' + [['open','Open'],['closed','Closed'],['all','All']].map(([k, t]) =>
+        '<span class="chip' + (filter === k ? ' on' : '') + '" data-f="' + k + '">' + t + ' (' + n(k) + ')</span>').join('') + '</div>' +
+      '<div class="small muted" style="margin-top:8px">' + (admin ? 'Set the date and time to confirm. ' : 'Only repairs confirmed for today, in progress or done today are shown. ') +
+      'The requester and the admin group in Telegram are told at every step.</div></div>' +
+      (rows.map(card).join('') || '<div class="card muted">Nothing here.</div>');
+    rows.filter(x => open(x) && x.photo).forEach(x => rrPhotoFile(x).catch(() => {}));
+  };
+  const run = async (b, f, label) => {
+    b.disabled = true; const old = b.textContent; b.textContent = label || 'Saving...';
+    try {
+      const r = await api('apiRepairAction', f);
+      BOOT.repairNew = r.repairNew;
+      toast(r.message + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''), r.warnings && r.warnings.length ? 6000 : 3000);
+      const y = window.scrollY; await VIEWS.repairs(); window.scrollTo(0, y);
+    } catch(e){ toast(e.message, 6000); b.disabled = false; b.textContent = old; }
+  };
+  app().onclick = async e => {
+    const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; store.set('rrFilter', filter); draw(); return; }
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.dataset.id, x = D.items.find(i => i.id === id), a = b.dataset.a;
+    if (!x) return;
+    const me = isAdmin() ? 'Admin' : ((store.get('lastMechs') || [])[0] || 'Mechanic');
+    if (a === 'wa') return rrShareWa(x, b);
+    if (a === 'copy') {
+      try { await navigator.clipboard.writeText(rrWaText(x)); toast('Copied. Paste it in the WhatsApp group.'); }
+      catch(err){ prompt('Copy this text', rrWaText(x)); }
+      return;
+    }
+    if (a === 'log') {
+      const asset = BOOT.assets.find(v => v.id.toLowerCase() === x.vehicle.toLowerCase());
+      if (!asset) return toast(x.vehicle + ' is not in the Vehicles list.');
+      return go('activity', {asset, prefill: {job: x.problem, requestedBy: x.rdept || x.requester, woNumber: x.id}});
+    }
+    if (a === 'move') { const box = app().querySelector('[data-mv="' + CSS.escape(id) + '"]'); if (box) box.classList.toggle('hide'); return; }
+    if (a === 'confirm') {
+      const scope = b.closest('.card');
+      const date = scope.querySelector('[data-rd]').value, time = scope.querySelector('[data-rt]').value;
+      if (!date) return toast('Choose the date');
+      if (!time) return toast('Choose the time');
+      const pin = await adminPin(); if (!pin) return;
+      return run(b, {pin, id, action: 'confirm', date, time, by: 'Admin'});
+    }
+    if (a === 'reject') {
+      const reason = prompt('Reject ' + id + '?\nReason for the requester (optional):', '');
+      if (reason === null) return;
+      const pin = await adminPin(); if (!pin) return;
+      return run(b, {pin, id, action: 'reject', reason, by: 'Admin'});
+    }
+    if (a === 'start') { if (!confirm('Start work on ' + id + ' (' + x.vehicle + ')?')) return; return run(b, {pin: rrPinNow(), id, action: 'start', by: me}); }
+    if (a === 'done') { if (!confirm('Mark ' + id + ' (' + x.vehicle + ') as done?\nThe requester is told that charges will follow.')) return; return run(b, {pin: rrPinNow(), id, action: 'done', by: me}); }
+  };
+  draw();
 };
 
 // ---------- input log (admin): every activity, maintenance and stock movement, tap to edit
