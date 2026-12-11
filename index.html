@@ -381,6 +381,24 @@
   .who .rb i{width:7px;height:7px;border-radius:50%;background:#7ff0c4;box-shadow:0 0 0 3px rgba(127,240,196,.25)}
   .who button{border:0;background:none;color:#fff;opacity:.85;font:500 12.5px 'Poppins',sans-serif;text-decoration:underline;cursor:pointer;padding:4px}
 
+
+  /* ===== Photo viewer ===== */
+  #pv{position:fixed;inset:0;z-index:60;background:#060c0a;display:flex;flex-direction:column;opacity:0;transition:opacity .2s;touch-action:pan-y}
+  #pv.show{opacity:1}
+  #pv .bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;color:#fff;font-size:14px;font-weight:500}
+  #pv .bar button{width:42px;height:42px;border:0;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #pv .bar svg,#pv .nav svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  #pv .stage{position:relative;flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;-webkit-overflow-scrolling:touch}
+  #pv .stage img{max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto;transition:transform .25s ease,opacity .2s;user-select:none;-webkit-user-drag:none}
+  #pv .stage.zoom{display:block;text-align:center}
+  #pv .stage.zoom img{max-width:none;max-height:none;width:200%;}
+  #pv .spin{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:spin .8s linear infinite}
+  #pv .nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(0,0,0,.5);z-index:2;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  #pv .nav.p{left:10px} #pv .nav.n{right:10px}
+  #pv .dots{display:flex;justify-content:center;gap:6px;padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+  #pv .dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3)} #pv .dots i.on{background:#fff}
+  .jc .ph img{cursor:zoom-in}
+  #pv .hint{color:rgba(255,255,255,.55);font-size:11.5px;text-align:center;padding-bottom:4px}
 </style>
 </head>
 <body>
@@ -552,7 +570,7 @@ let pushed = 0;
 function urlFor(c){
   if (c.view === 'asset') return '?v=' + encodeURIComponent(c.arg);
   if (c.view === 'part') return '?p=' + encodeURIComponent(c.arg);
-  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool','repairs'].indexOf(c.view) > -1) return '?page=' + c.view;
+  if (['calendar','parts','jobs','addVehicle','addPart','inputLog','defect','tools','addTool'].indexOf(c.view) > -1) return '?page=' + c.view;
   if (c.view === 'restock') return '?page=restock' + (c.arg === 'count' ? '&mode=count' : '');
   if (c.view === 'home') return location.pathname;
   return null;
@@ -974,8 +992,6 @@ VIEWS.home = function(){
     '</div>' +
     '<div class="sect">Vehicles</div><div class="tiles">' +
       tile('cal', 'Maintenance calendar', 'Upcoming and overdue services', "go('calendar')", {wide: true}) +
-      tile('tool', 'Repair requests' + (BOOT.repairNew ? ' <span class="pill p-warn" style="margin-left:6px">' + BOOT.repairNew + ' new</span>' : ''),
-        BOOT.repairNew ? BOOT.repairNew + ' waiting for a date and time' : 'From the Work Order bot', "go('repairs')", {wide: true}) +
       tile('car', 'Add vehicle / area', 'Register a new unit', "go('addVehicle')") +
       tile('qr', 'Vehicle QR', 'Print labels', '', {href: 'print.html?type=vehicle'}) +
     '</div>' +
@@ -1113,12 +1129,6 @@ VIEWS.activity = function(arg){
     '<label>Photos (evidence)' + (BOOT.config.requirePhotoActivity ? ' <span class="req">*</span>' : '') + '</label><div id="f_photos"></div>' +
     pinField() +
     '</div><button class="btn" id="save">Save and send to Telegram</button>';
-  if (arg.prefill) {   // opened from a repair request
-    const p = arg.prefill;
-    if (p.requestedBy) $('#f_req').value = p.requestedBy;
-    if (p.woNumber) $('#f_wo').value = p.woNumber;
-    if (p.job) $('#f_job').value = p.job;
-  }
   const mech = mechPicker($('#f_mech')), parts = partsPicker($('#f_parts')), photos = photoPicker($('#f_photos'));
   const fees = a.fee ? feePicker($('#f_fees')) : null;
   $('#save').onclick = async () => {
@@ -1373,6 +1383,73 @@ VIEWS.jobs = async function(){
     b.disabled = false; b.textContent = 'Show jobs';
   };
 };
+
+// ---------- photo viewer: photos open inside the app (not Google Drive)
+function driveId(href){ const m = String(href || '').match(/\/file\/d\/([^/?#]+)/) || String(href || '').match(/[?&]id=([^&#]+)/); return m ? m[1] : ''; }
+function openPhotos(ids, start){
+  ids = ids.filter(Boolean); if (!ids.length) return;
+  let i = Math.max(0, Math.min(start || 0, ids.length - 1));
+  const old = document.getElementById('pv'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'pv';
+  const ic = d => '<svg viewBox="0 0 24 24">' + d + '</svg>';
+  el.innerHTML = '<div class="bar"><span id="pv_n"></span><button type="button" id="pv_x" aria-label="Close">' + ic('<path d="M6 6l12 12M18 6L6 18"/>') + '</button></div>' +
+    '<div class="stage" id="pv_s"><div class="spin" id="pv_sp"></div><img id="pv_i" alt=""></div>' +
+    (ids.length > 1 ? '<button type="button" class="nav p" id="pv_p">' + ic('<path d="M15 18l-6-6 6-6"/>') + '</button><button type="button" class="nav n" id="pv_nx">' + ic('<path d="M9 18l6-6-6-6"/>') + '</button>' : '') +
+    '<div class="hint">Double-tap to zoom' + (ids.length > 1 ? ' · swipe for next' : '') + '</div>' +
+    (ids.length > 1 ? '<div class="dots" id="pv_d">' + ids.map(() => '<i></i>').join('') + '</div>' : '<div class="dots"></div>');
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => el.classList.add('show'));
+  const img = el.querySelector('#pv_i'), stage = el.querySelector('#pv_s'), sp = el.querySelector('#pv_sp');
+  const show = () => {
+    stage.classList.remove('zoom'); sp.style.display = 'block'; img.style.opacity = '0';
+    img.onload = () => { sp.style.display = 'none'; img.style.opacity = '1'; };
+    img.onerror = () => { sp.style.display = 'none'; toast('Could not load this photo'); };
+    img.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ids[i]) + '&sz=w1600';
+    el.querySelector('#pv_n').textContent = ids.length > 1 ? (i + 1) + ' / ' + ids.length : 'Photo';
+    el.querySelectorAll('#pv_d i').forEach((d, k) => d.classList.toggle('on', k === i));
+    if (ids.length > 1) { const nx = new Image(); nx.src = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ids[(i + 1) % ids.length]) + '&sz=w1600'; }
+  };
+  const go = d => { if (ids.length < 2) return; i = (i + d + ids.length) % ids.length; show(); };
+  const close = () => { el.classList.remove('show'); document.body.style.overflow = ''; document.removeEventListener('keydown', key); setTimeout(() => el.remove(), 200); };
+  const key = e => { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
+  document.addEventListener('keydown', key);
+  el.querySelector('#pv_x').onclick = close;
+  if (ids.length > 1) { el.querySelector('#pv_p').onclick = e => { e.stopPropagation(); go(-1); }; el.querySelector('#pv_nx').onclick = e => { e.stopPropagation(); go(1); }; }
+  stage.onclick = e => { if (e.target === stage && !stage.classList.contains('zoom')) close(); };
+  let lastTap = 0, sx = 0, sy = 0, st = 0;
+  const toggleZoom = (cx, cy) => {
+    const z = !stage.classList.contains('zoom'); stage.classList.toggle('zoom', z);
+    if (z) requestAnimationFrame(() => { const r = img.getBoundingClientRect(); stage.scrollLeft = (cx / window.innerWidth) * (r.width - stage.clientWidth); stage.scrollTop = Math.max(0, (cy / window.innerHeight) * (r.height - stage.clientHeight)); });
+  };
+  img.ondblclick = e => toggleZoom(e.clientX, e.clientY);
+  stage.addEventListener('touchstart', e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, {passive: true});
+  stage.addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, now = Date.now();
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && now - st < 250) {
+      if (now - lastTap < 300) { e.preventDefault(); toggleZoom(t.clientX, t.clientY); lastTap = 0; } else lastTap = now;
+      return;
+    }
+    if (stage.classList.contains('zoom')) return;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
+  });
+  show();
+}
+// Any photo link to Google Drive opens in the viewer instead (with the other photos of the same record).
+document.addEventListener('click', e => {
+  const im = e.target.closest && e.target.closest('.ph img[src*="drive.google.com/thumbnail"]');
+  if (im && !im.closest('a')) {               // job completion report photos
+    const all = Array.from(im.parentElement.querySelectorAll('img[src*="drive.google.com/thumbnail"]')).filter(x => x.style.display !== 'none');
+    return openPhotos(all.map(x => driveId(x.getAttribute('src'))), Math.max(0, all.indexOf(im)));
+  }
+  const a = e.target.closest && e.target.closest('a[href*="drive.google.com/file/d/"]');
+  if (!a || !a.querySelector('img')) return;
+  e.preventDefault();
+  const box = a.parentElement;
+  const links = Array.from(box.querySelectorAll('a[href*="drive.google.com/file/d/"]')).filter(x => x.querySelector('img') && x.querySelector('img').style.display !== 'none');
+  const ids = links.map(x => driveId(x.getAttribute('href')));
+  openPhotos(ids, Math.max(0, links.indexOf(a)));
+});
 
 // ---------- history record detail
 VIEWS.record = function(arg){
@@ -2114,112 +2191,6 @@ VIEWS.defect = async function(){
     drawItems(); showDone(); drawSign(); refresh();
   };
   fill(); loadList(); drLoadPdfLib().catch(() => {});
-};
-
-// ---------- Repair requests (sent from the Work Order bot's Repair tab)
-const RR_PILL = {'Pending':'p-warn','Confirmed':'p-info','In progress':'p-ok','Done':'p-mute','Rejected':'p-bad','Cancelled':'p-mute'};
-function rrDayLabel(iso){ if (!iso) return ''; const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); }
-function rrPinNow(){ return isAdmin() ? (ADMIN_PIN || store.get('adminPin') || '') : (store.get('pin') || ''); }
-function rrWaText(x){
-  return '*Repair job ' + x.id + '*\nVehicle: ' + [x.vehicle, x.vtype, x.vdept].filter(v => v && v !== '-').join(' · ') +
-    (x.date ? '\nSchedule: ' + rrDayLabel(x.date) + (x.time ? ', ' + x.time : '') : '') +
-    '\nRequester: ' + [x.requester, x.rdept].filter(Boolean).join(', ') +
-    '\nProblem: ' + x.problem.slice(0, 600) + (x.photoUrl ? '\nPhoto: ' + x.photoUrl : '');
-}
-VIEWS.repairs = async function(){
-  setTitle('Repair requests'); app().onclick = null; loading();
-  let D;
-  try { D = await api('apiRepairList', rrPinNow()); } catch(e){ return showError(e); }
-  const admin = D.role === 'admin';
-  let filter = store.get('rrFilter') || 'open';
-  const open = x => ['Pending','Confirmed','In progress'].indexOf(x.status) > -1;
-  const slotSel = (id, sel) => '<select data-rt="' + h(id) + '"><option value="">Time</option>' + D.slots.map(s => '<option' + (s === sel ? ' selected' : '') + '>' + s + '</option>').join('') + '</select>';
-  const dateBox = x => '<div class="grid2 dt" style="margin-top:10px"><input type="date" data-rd="' + h(x.id) + '" min="' + h(D.today) + '" value="' + h(x.date || '') + '">' + slotSel(x.id, x.time) + '</div>';
-  const card = x => {
-    const veh = [x.vtype, x.vdept].filter(v => v && v !== '-').join(' | ');
-    let acts = '';
-    if (x.status === 'Pending') {
-      acts = admin ? dateBox(x) + '<div class="grid2" style="margin-top:8px"><button class="btn" data-a="confirm" data-id="' + h(x.id) + '">Confirm</button>' +
-                     '<button class="btn ghost" style="color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button></div>'
-                   : '<div class="small muted" style="margin-top:8px">Waiting for admin to set the date and time.</div>';
-    } else if (x.status === 'Confirmed') {
-      acts = '<div class="grid2" style="margin-top:10px"><button class="btn" data-a="start" data-id="' + h(x.id) + '">Start work</button>' +
-             (admin ? '<button class="btn alt" data-a="move" data-id="' + h(x.id) + '">Change time</button>' : '<button class="btn alt" data-a="done" data-id="' + h(x.id) + '">Done</button>') + '</div>' +
-             (admin ? '<div class="hide" data-mv="' + h(x.id) + '">' + dateBox(x) + '<button class="btn" style="margin-top:8px" data-a="confirm" data-id="' + h(x.id) + '">Save new time</button></div>' : '');
-    } else if (x.status === 'In progress') {
-      acts = '<button class="btn" style="margin-top:10px" data-a="done" data-id="' + h(x.id) + '">Done</button>';
-    }
-    if (open(x)) acts += '<div class="grid2" style="margin-top:8px"><a class="btn ghost sm" style="width:100%" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(rrWaText(x)) + '">Send to WhatsApp</a>' +
-      '<button class="btn ghost sm" style="width:100%" data-a="copy" data-id="' + h(x.id) + '">Copy text</button></div>' +
-      (admin && x.status === 'Confirmed' ? '<button class="btn ghost sm" style="width:100%;margin-top:8px;color:var(--bad)" data-a="reject" data-id="' + h(x.id) + '">Reject</button>' : '');
-    if (x.status === 'In progress' || x.status === 'Done') acts += '<button class="btn alt" style="margin-top:8px" data-a="log" data-id="' + h(x.id) + '">Log activity / repair</button>';
-    return '<div class="card"><div class="row" style="align-items:baseline"><b style="flex:3">' + h(x.id) + ' · ' + h(x.vehicle) + '</b>' +
-      '<span class="pill ' + (RR_PILL[x.status] || 'p-mute') + '" style="flex:0 0 auto">' + h(x.status) + '</span></div>' +
-      '<div class="small muted">' + h(veh) + '</div>' +
-      '<div class="kv" style="margin-top:8px"><div>From</div><div>' + h([x.requester, x.rdept].filter(Boolean).join(' · ') || '-') + '</div>' +
-      (x.bookedBy ? '<div>Booked by</div><div>' + h(x.bookedBy) + '</div>' : '') +
-      '<div>Sent</div><div>' + h(x.created) + '</div>' +
-      (x.date && open(x) ? '<div>Scheduled</div><div><b>' + h(rrDayLabel(x.date) + (x.time ? ', ' + x.time : '')) + '</b></div>' : '') +
-      (x.confirmedBy ? '<div>Confirmed by</div><div>' + h(x.confirmedBy) + '</div>' : '') +
-      (x.status === 'Done' ? '<div>Done</div><div>' + h(x.done) + '</div>' : '') +
-      (x.status === 'Rejected' && x.reason ? '<div>Reason</div><div>' + h(x.reason) + '</div>' : '') + '</div>' +
-      '<div class="pre" style="margin-top:8px">' + h(x.problem) + '</div>' +
-      (x.photo ? '<div class="thumbs"><a href="https://drive.google.com/file/d/' + h(x.photo) + '/view" target="_blank"><img loading="lazy" src="' + itemImg(x.photo, 300) + '" onerror="this.style.display=\'none\'"></a></div>' : '') +
-      acts + '</div>';
-  };
-  const draw = () => {
-    const n = k => D.items.filter(x => k === 'open' ? open(x) : k === 'closed' ? !open(x) : true).length;
-    const rows = D.items.filter(x => filter === 'open' ? open(x) : filter === 'closed' ? !open(x) : true);
-    app().innerHTML = '<div class="card"><div class="chips">' + [['open','Open'],['closed','Closed'],['all','All']].map(([k, t]) =>
-        '<span class="chip' + (filter === k ? ' on' : '') + '" data-f="' + k + '">' + t + ' (' + n(k) + ')</span>').join('') + '</div>' +
-      '<div class="small muted" style="margin-top:8px">' + (admin ? 'Set the date and time to confirm. ' : 'Admin confirms the date and time. ') +
-      'The requester and the admin group in Telegram are told at every step.</div></div>' +
-      (rows.map(card).join('') || '<div class="card muted">Nothing here.</div>');
-  };
-  const run = async (b, f, label) => {
-    b.disabled = true; const old = b.textContent; b.textContent = label || 'Saving...';
-    try {
-      const r = await api('apiRepairAction', f);
-      BOOT.repairNew = r.repairNew;
-      toast(r.message + (r.warnings && r.warnings.length ? '\n' + r.warnings.join('\n') : ''), r.warnings && r.warnings.length ? 6000 : 3000);
-      const y = window.scrollY; await VIEWS.repairs(); window.scrollTo(0, y);
-    } catch(e){ toast(e.message, 6000); b.disabled = false; b.textContent = old; }
-  };
-  app().onclick = async e => {
-    const c = e.target.closest('[data-f]'); if (c) { filter = c.dataset.f; store.set('rrFilter', filter); draw(); return; }
-    const b = e.target.closest('[data-a]'); if (!b) return;
-    const id = b.dataset.id, x = D.items.find(i => i.id === id), a = b.dataset.a;
-    if (!x) return;
-    const me = isAdmin() ? 'Admin' : ((store.get('lastMechs') || [])[0] || 'Mechanic');
-    if (a === 'copy') {
-      try { await navigator.clipboard.writeText(rrWaText(x)); toast('Copied. Paste it in the WhatsApp group.'); }
-      catch(err){ prompt('Copy this text', rrWaText(x)); }
-      return;
-    }
-    if (a === 'log') {
-      const asset = BOOT.assets.find(v => v.id.toLowerCase() === x.vehicle.toLowerCase());
-      if (!asset) return toast(x.vehicle + ' is not in the Vehicles list.');
-      return go('activity', {asset, prefill: {job: x.problem, requestedBy: x.rdept || x.requester, woNumber: x.id}});
-    }
-    if (a === 'move') { const box = app().querySelector('[data-mv="' + CSS.escape(id) + '"]'); if (box) box.classList.toggle('hide'); return; }
-    if (a === 'confirm') {
-      const scope = b.closest('.card');
-      const date = scope.querySelector('[data-rd]').value, time = scope.querySelector('[data-rt]').value;
-      if (!date) return toast('Choose the date');
-      if (!time) return toast('Choose the time');
-      const pin = await adminPin(); if (!pin) return;
-      return run(b, {pin, id, action: 'confirm', date, time, by: 'Admin'});
-    }
-    if (a === 'reject') {
-      const reason = prompt('Reject ' + id + '?\nReason for the requester (optional):', '');
-      if (reason === null) return;
-      const pin = await adminPin(); if (!pin) return;
-      return run(b, {pin, id, action: 'reject', reason, by: 'Admin'});
-    }
-    if (a === 'start') { if (!confirm('Start work on ' + id + ' (' + x.vehicle + ')?')) return; return run(b, {pin: rrPinNow(), id, action: 'start', by: me}); }
-    if (a === 'done') { if (!confirm('Mark ' + id + ' (' + x.vehicle + ') as done?\nThe requester is told that charges will follow.')) return; return run(b, {pin: rrPinNow(), id, action: 'done', by: me}); }
-  };
-  draw();
 };
 
 // ---------- input log (admin): every activity, maintenance and stock movement, tap to edit
