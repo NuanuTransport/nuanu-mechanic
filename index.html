@@ -1198,25 +1198,29 @@ VIEWS.asset = async function(id){
   let d;
   try { d = await api('apiGetAsset', id, 0); } catch(e){ return showError(e); }
   const recent = (store.get('recent') || []).filter(x => x !== d.asset.id); recent.unshift(d.asset.id); store.set('recent', recent.slice(0, 8));
-  const a = d.asset, m = d.maint;
+  const a = d.asset, m = d.maint, admin = isAdmin();
+  // Mechanics: no cost, no add/change vehicle photo (admin keeps both)
+  const photoHtml = admin ? itemPhotoBlock('vehicle', a.id, a.photo)
+    : (a.photo ? '<div class="itemph"><a href="https://drive.google.com/file/d/' + h(a.photo) + '/view" target="_blank"><img src="' + itemImg(a.photo, 700) + '" alt="" onerror="this.style.display=\'none\'"></a></div>' : '');
   let html = '<div class="card"><h2>' + h(a.id) + '</h2><div class="muted">' + h([a.type, a.dept].filter(x => x && x !== '-').join(' | ')) + '</div>' +
-    '<div class="kv" style="margin-top:10px">' +
+    '<div class="stack" style="margin-top:12px">' +
+    '<button class="btn" id="bAct">' + (a.cls === 'Area' ? 'Log area activity' : 'Log activity / repair') + '</button>' +
+    (a.cls === 'Vehicle' ? '<button class="btn alt" id="bMaint">Scheduled maintenance</button>' : '') + '</div>' +
+    '<div class="kv" style="margin-top:12px">' +
     (a.pic ? '<div>PIC</div><div>' + h(a.pic) + (a.contact ? ' <a href="https://wa.me/' + h(a.contact.replace(/\D/g, '')) + '">' + h(a.contact) + '</a>' : '') + '</div>' : '') +
     (a.notes ? '<div>Notes</div><div>' + h(a.notes) + '</div>' : '') +
-    '<div>Status</div><div>' + h(a.status || '-') + '</div></div>' + itemPhotoBlock('vehicle', a.id, a.photo);
+    '<div>Status</div><div>' + h(a.status || '-') + '</div></div>' + photoHtml;
   if (m) {
     html += '<div style="margin-top:12px">' + statusPill(m.status) + '</div><div class="kv" style="margin-top:8px">' +
       '<div>Last service</div><div>' + (m.lastDate ? h(m.lastDate + ' - ' + m.lastType) : '-') + '</div>' +
       '<div>Next service</div><div>' + (m.nextDate ? h(m.nextDate + ' - ' + m.nextType) : h(m.nextType)) + '</div></div>';
   }
-  html += '</div>' + (d.cost ? '<div class="card" id="costCard"></div>' : '') + '<div class="card stack">' +
-    '<button class="btn" id="bAct">' + (a.cls === 'Area' ? 'Log area activity' : 'Log activity / repair') + '</button>' +
-    (a.cls === 'Vehicle' ? '<button class="btn alt" id="bMaint">Scheduled maintenance</button>' : '') +
-    '</div><div class="card"><h3>History <span class="muted small">(' + d.total + ')</span></h3><div id="hist"></div>' +
+  html += '</div>' + (d.cost && admin ? '<div class="card" id="costCard"></div>' : '') +
+    '<div class="card"><h3>History <span class="muted small">(' + d.total + ')</span></h3><div id="hist"></div>' +
     '<button class="btn ghost hide" id="more">Load more</button></div>';
   app().innerHTML = html;
-  bindItemPhoto(app(), () => VIEWS.asset(id));
-  if (d.cost) costCard(d.cost);
+  if (admin) bindItemPhoto(app(), () => VIEWS.asset(id));
+  if (d.cost && admin) costCard(d.cost);
   $('#bAct').onclick = () => go('activity', {asset: a});
   if ($('#bMaint')) $('#bMaint').onclick = () => go('maintenance', {asset: a, maint: m});
   let offset = 0;
